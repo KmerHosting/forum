@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Tag } from "@carbon/react";
+import SiteFooter from "./components/SiteFooter";
 
 type Category = { id: number; slug: string; name: string; description: string };
 type Topic = { id: number; title: string; author_name: string; category_name: string; reply_count: number; last_activity_at: string };
@@ -53,7 +54,7 @@ function HomeContent() {
         </section>
       </div>
     </main>
-    <footer className="footer"><div className="shell"><span>© {new Date().getFullYear()} KmerHosting</span><a href="https://kmerhosting.com">Retour à KmerHosting</a></div></footer>
+    <SiteFooter />
   </>;
 }
 

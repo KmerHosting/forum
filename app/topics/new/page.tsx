@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import SiteFooter from "../../components/SiteFooter";
 
 type Category = { id: number; name: string };
 
@@ -33,6 +34,6 @@ export default function NewTopic() {
     <a className="skip-link" href="#main-content">Aller au contenu</a>
     <header className="topbar"><div className="shell"><Link className="brand" href="/" aria-label="Accueil de la communauté KmerHosting">Kmer<span>Hosting</span> Communauté</Link><Link className="toplink" href="/">Forum</Link></div></header>
     <main id="main-content" className="shell content"><form className="card formwrap" onSubmit={submit}><Link className="back" href="/">← Retour au forum</Link><p className="eyebrow">PARTAGER AVEC LA COMMUNAUTÉ</p><h1>Nouvelle discussion</h1><p className="meta">Donnez un titre clair et assez de contexte pour obtenir une réponse utile.</p><label htmlFor="authorName">Votre nom</label><input id="authorName" name="authorName" minLength={2} maxLength={80} required autoComplete="name" placeholder="Ex. Marie" /><label htmlFor="categoryId">Catégorie</label><select id="categoryId" name="categoryId" required defaultValue="" disabled={loading || !categories.length}><option value="" disabled>{loading ? "Chargement…" : "Choisir une catégorie"}</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select><label htmlFor="title">Titre</label><input id="title" name="title" minLength={3} maxLength={160} required placeholder="De quoi voulez-vous parler ?" /><label htmlFor="body">Message</label><textarea id="body" name="body" maxLength={10000} required placeholder="Décrivez votre question ou partagez votre expérience…" /><div className="formactions"><Link className="back" href="/">Annuler</Link><button className="button" type="submit" disabled={submitting || loading || !categories.length}>{submitting ? "Publication…" : "Publier"}</button></div>{error && <p className="error" role="alert">{error}</p>}</form></main>
-    <footer className="footer"><div className="shell"><span>© {new Date().getFullYear()} KmerHosting</span><a href="https://kmerhosting.com">Retour à KmerHosting</a></div></footer>
+    <SiteFooter />
   </>;
 }
