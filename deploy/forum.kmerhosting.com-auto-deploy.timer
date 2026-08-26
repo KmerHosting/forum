@@ -1,0 +1,12 @@
+[Unit]
+Description=Check GitHub for forum.kmerhosting.com updates
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+RandomizedDelaySec=20s
+Persistent=true
+Unit=forum.kmerhosting.com-auto-deploy.service
+
+[Install]
+WantedBy=timers.target

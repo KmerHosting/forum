@@ -1,0 +1,10 @@
+[Unit]
+Description=Update and deploy forum.kmerhosting.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/root/forum.kmerhosting.com/scripts/deploy-vps.sh
+Nice=10

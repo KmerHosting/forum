@@ -1,0 +1,18 @@
+[Unit]
+Description=forum.kmerhosting.com application
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/forum.kmerhosting.com
+Environment=NODE_ENV=production
+Environment=PORT=3215
+Environment=HOSTNAME=127.0.0.1
+Environment=FORUM_DATABASE_PATH=/var/lib/kmerhosting/forum/forum.sqlite
+ExecStart=/root/.nvm/versions/node/v24.18.0/bin/npm run start -- -p 3215 -H 127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
