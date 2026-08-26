@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@carbon/styles/css/styles.css";
 import "./styles.css";
 
 export const metadata: Metadata = {
