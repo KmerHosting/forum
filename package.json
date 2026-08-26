@@ -16,6 +16,7 @@
     "@carbon/icons-react": "^11.86.0",
     "@carbon/react": "^1.114.0",
     "@carbon/styles": "^1.113.0",
+    "bcryptjs": "^3.0.3",
     "next": "16.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"

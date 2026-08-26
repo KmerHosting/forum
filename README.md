@@ -14,4 +14,6 @@ npm run dev
 
 The database is created and seeded on the first request. For production set `FORUM_DATABASE_PATH` to a persistent path such as `/var/lib/kmerhosting/forum.sqlite`; do not keep it inside a replaceable release directory.
 
-This MVP provides categories, topics and replies. It intentionally does not claim authentication or moderation yet; those should be added before opening registration to the public.
+The forum now has the core behaviour expected from a production community: member registration/login with cookie sessions, public read access, authenticated topic/reply creation, search, pinned/locked/archived topic states, reports, moderator/admin controls, user suspension and a published community charter at `/rules`. Moderation is available at `/moderation` for accounts with the `moderator` or `admin` role.
+
+On the VPS, the initial administrator is bootstrapped from the private systemd environment file (`/etc/kmerhosting/forum.env`); never commit those values to Git.
