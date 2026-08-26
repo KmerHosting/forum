@@ -6,11 +6,22 @@ LIVE_DIR="${LIVE_DIR:-/var/www/forum.kmerhosting.com}"
 DATA_DIR="${DATA_DIR:-/var/lib/kmerhosting/forum}"
 SERVICE="${SERVICE:-forum.kmerhosting.com.service}"
 BRANCH="${BRANCH:-main}"
+STATE_DIR="${STATE_DIR:-/var/lib/kmerhosting/forum}"
+DEPLOYED_SHA_FILE="$STATE_DIR/deployed-sha"
 
 cd "$APP_DIR"
+install -d -m 0755 "$STATE_DIR" /run/lock
+exec 9>"/run/lock/forum.kmerhosting.com-deploy.lock"
+flock -n 9 || { echo "Another forum deployment is running."; exit 0; }
 git fetch --prune origin "$BRANCH"
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "Refusing deploy with tracked local changes" >&2; exit 1; }
 git merge --ff-only "origin/$BRANCH"
+current_sha="$(git rev-parse HEAD)"
+if [[ -f "$DEPLOYED_SHA_FILE" && "$(<"$DEPLOYED_SHA_FILE")" == "$current_sha" ]] && \
+   systemctl is-active --quiet "$SERVICE" && curl --fail --silent --show-error --max-time 10 https://forum.kmerhosting.com/ >/dev/null; then
+  echo "Forum is already deployed at ${current_sha:0:12}."
+  exit 0
+fi
 npm ci
 npm run typecheck
 npm run build
@@ -19,4 +30,5 @@ chown -R www-data:www-data "$DATA_DIR" "$LIVE_DIR"
 systemctl restart "$SERVICE"
 systemctl is-active --quiet "$SERVICE"
 curl --fail --silent --show-error --retry 5 --retry-delay 2 https://forum.kmerhosting.com/ >/dev/null
-echo "Forum deployed: $(git rev-parse --short HEAD)"
+printf '%s\n' "$current_sha" > "$DEPLOYED_SHA_FILE"
+echo "Forum deployed: ${current_sha:0:12}"
