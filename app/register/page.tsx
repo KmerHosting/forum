@@ -1,12 +1,31 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import SiteFooter from "../components/SiteFooter";
+import { Breadcrumb, BreadcrumbItem, Button, Column, Form, Grid, InlineLoading, InlineNotification, PasswordInput, TextInput, Tile } from '@carbon/react';
+import { UserFollow } from '@carbon/react/icons';
+import { FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function RegisterPage() {
-  const router = useRouter(); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setLoading(true); setError(""); const form = event.currentTarget; const data = Object.fromEntries(new FormData(form)); const response = await fetch("/api/auth/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }); const result = await response.json(); if (!response.ok) { setError(result.error ?? "Inscription impossible."); setLoading(false); return; } router.push("/"); router.refresh(); }
-  return <><a className="skip-link" href="#main-content">Aller au contenu</a><header className="topbar"><div className="shell"><Link className="brand" href="/">Kmer<span>Hosting</span> Communauté</Link><Link className="toplink" href="/login">Se connecter</Link></div></header><main id="main-content" className="shell content"><form className="card formwrap auth-form" onSubmit={submit}><Link className="back" href="/">← Retour au forum</Link><p className="eyebrow">REJOINDRE LA COMMUNAUTÉ</p><h1>Créer un compte</h1><p className="meta">Un compte permet de suivre vos discussions et de participer proprement.</p><label htmlFor="username">Nom public</label><input id="username" name="username" minLength={3} maxLength={30} required autoComplete="username" placeholder="Ex. Marie" /><label htmlFor="email">Email</label><input id="email" name="email" type="email" required autoComplete="email" /><label htmlFor="password">Mot de passe</label><input id="password" name="password" type="password" minLength={10} required autoComplete="new-password" /><div className="formactions"><span className="meta">Déjà membre ? <Link href="/login">Connectez-vous</Link></span><button className="button" type="submit" disabled={loading}>{loading ? "Création…" : "Créer le compte"}</button></div>{error && <p className="error" role="alert">{error}</p>}</form></main><SiteFooter /></>;
+  const router = useRouter();
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError('');
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    try {
+      const response = await fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Inscription impossible.');
+      router.push('/');
+      router.refresh();
+    } catch (reason: unknown) {
+      setError(reason instanceof Error ? reason.message : 'Inscription impossible.');
+      setLoading(false);
+    }
+  }
+
+  return <main id="main-content" className="forum-page"><Grid><Column sm={4} md={8} lg={16}><Breadcrumb noTrailingSlash><BreadcrumbItem href="/">Forum</BreadcrumbItem><BreadcrumbItem isCurrentPage>Créer un compte</BreadcrumbItem></Breadcrumb></Column><Column sm={4} md={6} lg={8} className="auth-column"><div className="forum-page-heading"><p className="section-label">Rejoindre la communauté</p><h1>Créer un compte</h1><p>Un compte vous permet de publier, répondre et signaler du contenu à la modération.</p></div><Tile className="forum-form-surface"><Form onSubmit={submit}><TextInput id="username" name="username" labelText="Nom public" minLength={3} maxLength={30} required autoComplete="username" helperText="3 à 30 caractères." /><TextInput id="email" name="email" type="email" labelText="Email" required autoComplete="email" /><PasswordInput id="password" name="password" labelText="Mot de passe" minLength={10} required autoComplete="new-password" helperText="Au moins 10 caractères." />{error ? <InlineNotification kind="error" lowContrast title="Inscription impossible" subtitle={error} onCloseButtonClick={() => setError('')} /> : null}<div className="forum-form-actions"><Button type="submit" disabled={loading} renderIcon={UserFollow}>{loading ? 'Création…' : 'Créer le compte'}</Button>{loading ? <InlineLoading description="Création…" /> : null}</div></Form><div className="auth-alternative"><span>Déjà membre ?</span><Button href="/login" kind="ghost" size="sm">Se connecter</Button></div></Tile></Column></Grid></main>;
 }
