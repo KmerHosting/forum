@@ -35,25 +35,22 @@ jobs:
           git fetch --tags --force
           if git rev-parse "$version" >/dev/null 2>&1; then
             echo "created=false" >> "$GITHUB_OUTPUT"
+            echo "$version already exists; no duplicate release will be created."
             exit 0
           fi
           git tag "$version" "$GITHUB_SHA"
           git push origin "$version"
           gh release create "$version" --verify-tag --title "$version" --generate-notes
           echo "created=true" >> "$GITHUB_OUTPUT"
-      - name: Configure deploy SSH
-        if: steps.release.outputs.created == 'true'
-        env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      - name: Deployment handoff
         run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
-      - name: Deploy release
-        if: steps.release.outputs.created == 'true'
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-        run: ssh -o BatchMode=yes -o IdentitiesOnly=yes "$DEPLOY_USER@$DEPLOY_HOST" 'systemctl start forum.kmerhosting.com-auto-deploy.service'
+          echo "Deployment is handled by forum.kmerhosting.com-auto-deploy.timer on the VPS."
+          echo "The timer polls main every ~2 minutes; GitHub Actions does not require inbound SSH access."
+      - name: Verify public forum health
+        run: |
+          curl --fail --silent --show-error \
+            --retry 12 \
+            --retry-all-errors \
+            --retry-delay 10 \
+            --max-time 20 \
+            https://forum.kmerhosting.com/ >/dev/null
