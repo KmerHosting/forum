@@ -57,6 +57,7 @@ export default function SiteHeader() {
             aria-label="Navigation mobile du forum"
             expanded={isSideNavExpanded}
             isChildOfHeader
+            isPersistent={false}
             onOverlayClick={onClickSideNavExpand}
           >
             <SideNavItems>
