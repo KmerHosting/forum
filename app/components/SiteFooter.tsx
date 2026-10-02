@@ -84,7 +84,7 @@ function NewsletterSignup() {
     const email = String(new FormData(event.currentTarget).get('email') || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) { setInvalid(true); setMessage('Enter a valid email address.'); return; }
     setInvalid(false); setMessage('');
-    window.location.assign(`https://dashboard.kmerhosting.com/newsletter/#email=${encodeURIComponent(email)}`);
+    window.location.assign(`https://dash.kmerhosting.com/newsletter/#email=${encodeURIComponent(email)}`);
   };
   return <div className="site-footer__newsletter"><p className="site-footer__newsletter-title">Newsletter</p><p className="site-footer__newsletter-copy">Stay updated with our latest news.</p><form className="site-footer__newsletter-form" onSubmit={submit} noValidate><TextInput id="footer-newsletter-email" name="email" labelText="Email address" type="email" autoComplete="email" invalid={invalid} invalidText={message} size="sm" required /><Button type="submit" size="sm" renderIcon={Email}>Subscribe</Button></form></div>;
 }
