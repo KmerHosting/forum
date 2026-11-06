@@ -1,5 +1,6 @@
 'use client';
 
+import { FloatingToast } from '../../../components/floating-toast';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -91,7 +92,7 @@ export default function NewTopic() {
                 </Select>
                 <TextInput id="title" name="title" labelText="Titre" minLength={3} maxLength={160} required placeholder="Décrivez le sujet en une phrase" />
                 <TextArea id="body" name="body" labelText="Message" maxLength={10000} required placeholder="Décrivez votre question, votre environnement et ce que vous avez déjà essayé…" rows={10} />
-                {error ? <InlineNotification kind="error" lowContrast title="Impossible de publier" subtitle={error} onCloseButtonClick={() => setError('')} /> : null}
+                <FloatingToast kind="error" title={error ? 'Impossible de publier' : null} subtitle={error || undefined} onClose={() => setError('')} />
                 <div className="forum-form-actions">
                   <Button type="submit" disabled={submitting || loading || !categories.length} renderIcon={Add}>{submitting ? 'Publication…' : 'Publier la discussion'}</Button>
                   {submitting ? <InlineLoading description="Publication…" /> : null}
