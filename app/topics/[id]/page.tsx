@@ -1,5 +1,6 @@
 'use client';
 
+import { FloatingToast } from '../../../components/floating-toast';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -142,7 +143,7 @@ export default function TopicPage() {
             </div>
           </header>
 
-          {reportNotice ? <InlineNotification className="forum-inline-notice" kind={reportNotice.startsWith('Merci') ? 'success' : 'error'} lowContrast title={reportNotice} onCloseButtonClick={() => setReportNotice('')} /> : null}
+          <FloatingToast kind={reportNotice.startsWith('Merci') ? 'success' : 'error'} title={reportNotice || null} onClose={() => setReportNotice('')} />
 
           <Tile className="forum-post forum-post--origin">
             <div className="forum-post__head"><strong>{topic.author_name}</strong><time dateTime={topic.created_at}>{formatDate(topic.created_at)}</time></div>
@@ -159,7 +160,7 @@ export default function TopicPage() {
                 <p>Connecté en tant que <strong>{user.username}</strong>.</p>
                 <TextArea id="body" name="body" labelText="Message" maxLength={10000} required placeholder="Partagez une réponse utile…" disabled={closed} rows={8} />
                 {closed ? <InlineNotification kind="info" lowContrast hideCloseButton title="Cette discussion est fermée" subtitle="Aucune nouvelle réponse ne peut être publiée." /> : null}
-                {error ? <InlineNotification kind="error" lowContrast title="Impossible de publier la réponse" subtitle={error} onCloseButtonClick={() => setError('')} /> : null}
+                <FloatingToast kind="error" title={error ? 'Impossible de publier la réponse' : null} subtitle={error || undefined} onClose={() => setError('')} />
                 <div className="forum-form-actions"><Button type="submit" disabled={submitting || closed}>{submitting ? 'Envoi…' : 'Répondre'}</Button>{submitting ? <InlineLoading description="Publication…" /> : null}</div>
               </Form>
             </Tile>
