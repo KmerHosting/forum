@@ -4,13 +4,28 @@ After=network.target
 
 [Service]
 Type=simple
-User=root
-WorkingDirectory=/root/forum.kmerhosting.com
+User=kh-forum
+Group=kh-forum
+WorkingDirectory=/opt/forum.kmerhosting.com
 Environment=NODE_ENV=production
 Environment=PORT=3215
 Environment=HOSTNAME=127.0.0.1
 Environment=FORUM_DATABASE_PATH=/var/lib/kmerhosting/forum/forum.sqlite
-ExecStart=/root/.nvm/versions/node/v24.18.0/bin/npm run start -- -p 3215 -H 127.0.0.1
+# "+" runs these as root: the build is root-owned, only the Next.js cache is writable by the app.
+ExecStartPre=+/usr/bin/mkdir -p /opt/forum.kmerhosting.com/.next/cache
+ExecStartPre=+/usr/bin/chown -R -h kh-forum:kh-forum /opt/forum.kmerhosting.com/.next/cache
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 3215 -H 127.0.0.1
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/kmerhosting/forum -/opt/forum.kmerhosting.com/.next/cache
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
 Restart=always
 RestartSec=5
 

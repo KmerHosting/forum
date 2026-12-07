@@ -6,7 +6,9 @@ LIVE_DIR="${LIVE_DIR:-/var/www/forum.kmerhosting.com}"
 DATA_DIR="${DATA_DIR:-/var/lib/kmerhosting/forum}"
 SERVICE="${SERVICE:-forum.kmerhosting.com.service}"
 BRANCH="${BRANCH:-main}"
-STATE_DIR="${STATE_DIR:-/var/lib/kmerhosting/forum}"
+# Root-owned, outside DATA_DIR: the application must not be able to touch what this script writes.
+STATE_DIR="${STATE_DIR:-/var/lib/kmerhosting/forum-deploy}"
+APP_USER="${APP_USER:-kh-forum}"
 DEPLOYED_SHA_FILE="$STATE_DIR/deployed-sha"
 
 cd "$APP_DIR"
@@ -26,7 +28,8 @@ npm ci
 npm run typecheck
 npm run build
 install -d -m 0755 "$DATA_DIR" "$LIVE_DIR"
-chown -R www-data:www-data "$DATA_DIR" "$LIVE_DIR"
+id "$APP_USER" >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$APP_USER"
+chown -R -h "$APP_USER:$APP_USER" "$DATA_DIR"
 systemctl restart "$SERVICE"
 systemctl is-active --quiet "$SERVICE"
 curl --fail --silent --show-error --retry 5 --retry-delay 2 https://forum.kmerhosting.com/ >/dev/null
