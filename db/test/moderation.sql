@@ -295,6 +295,7 @@ begin
   perform forum_test.is(forum_test.try($q$select forum.staff_save_setting('rules_version', '2')$q$), 'ok', 'new rules');
   perform forum_test.is(forum_test.try($q$select forum.staff_save_setting('rules_version', '1')$q$), 'invalid', 'older rules');
   perform forum_test.is(forum_test.try($q$select forum.staff_save_setting('trust', '{"1":{"posts":3},"2":{},"3":{},"report_days":90}')$q$), 'invalid', 'incomplete levels');
+  perform forum_test.is(forum_test.try(format('select forum.staff_save_setting(%L, %L)', k, v)), 'invalid', k || ' as ' || v) from unnest('{trust,reputation,limits}'::text[]) k, unnest(array['5', '[]', 'null', '"x"']) v;
   perform forum_test.is(forum_test.try(format('select forum.staff_save_setting(''trust'', %L)', jsonb_set(forum.setting('trust'), '{1,posts}', '5'))), 'ok', 'the levels');
   perform forum_test.is(forum_test.try(format('select forum.staff_save_setting(''reputation'', %L)', jsonb_set(forum.setting('reputation'), '{vote_down}', '5'))), 'invalid', 'points for a vote down');
   perform forum_test.is(forum_test.try($q$select forum.staff_save_setting('limits', '{"topic":{"day":[3,10,30,50,500],"ipDay":50},"links":[1,3,10,null,null]}')$q$), 'ok', 'the limits');

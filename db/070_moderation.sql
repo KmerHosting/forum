@@ -658,13 +658,14 @@ $$;
 create or replace function forum.setting_is_valid(p_key text, p_value jsonb) returns boolean
 language plpgsql stable security definer set search_path = '' as $$
 begin
+  if p_value is null or (p_key in ('trust', 'reputation', 'limits') and jsonb_typeof(p_value) <> 'object') then return false; end if;
   case p_key
     when 'registration_open', 'embeddings_enabled' then return jsonb_typeof(p_value) = 'boolean';
     when 'first_posts_to_review' then return forum.is_count(p_value, 0, 20);
     -- A higher number asks every member to accept the rules again; it never goes down.
     when 'rules_version' then return forum.is_count(p_value, coalesce((forum.setting('rules_version') #>> '{}')::integer, 1), 1000);
     when 'trust' then
-      return jsonb_typeof(p_value) = 'object' and p_value ?& '{1,2,3,report_days}' and p_value - '{1,2,3,report_days}'::text[] = '{}'
+      return p_value ?& '{1,2,3,report_days}' and p_value - '{1,2,3,report_days}'::text[] = '{}'
         and forum.is_count(p_value -> 'report_days', 0, 3650)
         and not exists (
           select 1 from jsonb_each(p_value - 'report_days') l where jsonb_typeof(l.value) <> 'object'
@@ -672,14 +673,14 @@ begin
               and l.value - '{posts,days,reputation,upheld_reports}'::text[] = '{}'
               and not exists (select 1 from jsonb_each(l.value) f where not forum.is_count(f.value, 0, 100000)) else false end);
     when 'reputation' then
-      return jsonb_typeof(p_value) = 'object' and p_value ?& '{vote_up,vote_down,reaction,solution,daily_cap}'
+      return p_value ?& '{vote_up,vote_down,reaction,solution,daily_cap}'
         and p_value - '{vote_up,vote_down,reaction,solution,daily_cap}'::text[] = '{}'
         and forum.is_count(p_value -> 'vote_up', 0, 100) and forum.is_count(p_value -> 'vote_down', -100, 0)
         and forum.is_count(p_value -> 'reaction', 0, 100) and forum.is_count(p_value -> 'solution', 0, 500)
         and forum.is_count(p_value -> 'daily_cap', 0, 10000);
     when 'limits' then
-      return case when jsonb_typeof(p_value) = 'object' then not exists (select 1 from jsonb_each(p_value) l where not case l.key
-        when 'links' then forum.is_level_list(l.value, true) else l.key ~ '^[a-z_]{2,20}$' and forum.is_limit(l.value) end) else false end;
+      return not exists (select 1 from jsonb_each(p_value) l where not case l.key
+        when 'links' then forum.is_level_list(l.value, true) else l.key ~ '^[a-z_]{2,20}$' and forum.is_limit(l.value) end);
     else return false;
   end case;
 end $$;

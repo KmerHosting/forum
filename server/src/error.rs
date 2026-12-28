@@ -131,6 +131,8 @@ const KNOWN_CODES: &[&str] = &[
     "mfa_required",
     "invalid",
     "conflict",
+    "reason_required",
+    "address_unknown",
 ];
 
 fn known_code(message: &str) -> Option<&'static str> {

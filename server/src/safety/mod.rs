@@ -16,6 +16,11 @@ pub fn routes() -> Router<Shared> {
 #[derive(Default)]
 pub struct Limits {}
 
+impl Limits {
+    /// The staff changed a word rule or a setting: read them again now.
+    pub fn refresh(&self) {}
+}
+
 /// Keyed hash of an address (IPv6 by /64). Empty when the address is unknown.
 pub fn ip_hash(config: &Config, ip: Option<IpAddr>) -> Vec<u8> {
     use hmac::Mac;
