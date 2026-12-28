@@ -1,0 +1,26 @@
+name: Smoke
+
+# Is the public forum up and answering as expected? Light: curl only, it reads pages and changes
+# nothing. Checks list: deploy/smoke-checks.txt. Runs on demand, after the forum is in production.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forum-smoke
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: deploy
+
+      - name: Live checks
+        run: bash deploy/smoke.sh deploy/smoke-checks.txt

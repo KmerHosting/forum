@@ -1,0 +1,39 @@
+# forum.kmerhosting.com: METHOD URL CODES [TEXT IN BODY]
+# Read by deploy/smoke.sh: after a deployment, by the Smoke workflow, and in CI against a fresh build.
+GET https://forum.kmerhosting.com/api/health 200 kmerhosting-forum
+GET https://forum.kmerhosting.com/ 200 <html lang="en"
+GET https://forum.kmerhosting.com/ 200 rel="canonical"
+GET https://forum.kmerhosting.com/ 200 /_assets/
+GET https://forum.kmerhosting.com/fr 200 <html lang="fr"
+GET https://forum.kmerhosting.com/ar 200 dir="rtl"
+GET https://forum.kmerhosting.com/zh-Hant 200 <html lang="zh-Hant"
+GET https://forum.kmerhosting.com/en 308
+GET https://forum.kmerhosting.com/c/vps 200 <h1
+GET https://forum.kmerhosting.com/tags 200 <h1
+GET https://forum.kmerhosting.com/ideas 200 <h1
+GET https://forum.kmerhosting.com/rules 200 <h1
+GET https://forum.kmerhosting.com/search?q=ssh 200 noindex
+GET https://forum.kmerhosting.com/api/categories 200 "slug"
+GET https://forum.kmerhosting.com/api/topics 200 "topics"
+GET https://forum.kmerhosting.com/feed.xml 200 <rss
+GET https://forum.kmerhosting.com/sitemap.xml 200 sitemap
+GET https://forum.kmerhosting.com/robots.txt 200 Sitemap: 
+GET https://forum.kmerhosting.com/llms.txt 200 KmerHosting
+GET https://forum.kmerhosting.com/og/default.png 200
+GET https://forum.kmerhosting.com/favicon.ico 200
+# Signing in starts on the dashboard; nothing of the staff area shows to a visitor.
+GET https://forum.kmerhosting.com/auth/start 303
+GET https://forum.kmerhosting.com/new 302
+GET https://forum.kmerhosting.com/staff 404
+GET https://forum.kmerhosting.com/api/events 401
+POST https://forum.kmerhosting.com/api/topics 403
+# Addresses of the previous forum.
+GET https://forum.kmerhosting.com/login 301
+GET https://forum.kmerhosting.com/register 301
+GET https://forum.kmerhosting.com/?category=hebergement 301
+GET https://forum.kmerhosting.com/?q=ssh 301
+GET https://forum.kmerhosting.com/topics/new 301
+# What must not exist.
+GET https://forum.kmerhosting.com/nope 404 <html
+GET https://forum.kmerhosting.com/_pages/en.html 404
+GET https://forum.kmerhosting.com/.vite/manifest.json 404

@@ -1,0 +1,206 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forum-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+# GitHub-hosted runners only. Nothing here deploys, and no job needs a secret: SUPABASE_SOURCE_TOKEN
+# is optional (functions).
+jobs:
+  conventional-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate Conventional Commit PR title
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -Eeuo pipefail
+          if [[ ! "$PR_TITLE" =~ ^(feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?(!)?:[[:space:]].+ ]]; then
+            echo "PR titles must follow Conventional Commits, for example: feat: add topic tags"
+            exit 1
+          fi
+
+  web:
+    name: Interface (Solid)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Design and source rules, icons
+        run: bun run audit
+
+      - name: Translations complete in every language
+        run: bun run test:translations
+
+      - name: TypeScript
+        run: bun run typecheck
+
+      - name: Tests
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+
+      - name: Keep the build for the server
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  server:
+    name: Server and database (Rust, Postgres)
+    runs-on: ubuntu-24.04
+    needs: web
+    # The database image of Supabase, on the port db/test/*.sh expect. A throwaway password.
+    services:
+      postgres:
+        image: supabase/postgres:17.6.1.063
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -h localhost"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+
+      - name: Format
+        working-directory: server
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: server
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+
+      - name: Database rules (visitor, member, moderator, administrator, banned)
+        run: db/test/run.sh forum_rules
+
+      - name: Tests
+        run: |
+          set -Eeuo pipefail
+          db/test/reset.sh forum_ci
+          cd server
+          FORUM_TEST_DB=forum_ci cargo test --locked
+
+      - name: Fetch the web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+
+      - name: The server with the build and a fresh database
+        run: |
+          set -Eeuo pipefail
+          db/test/reset.sh forum_e2e
+          (cd server && cargo build --locked)
+          DATABASE_URL=postgres://forum_app:forum_app@127.0.0.1:55432/forum_e2e \
+            FORUM_ORIGIN=http://127.0.0.1:28792 FORUM_INSECURE_LOCAL=1 WEB_DIST=web/dist \
+            server/target/debug/kmerhosting-forum > server.log 2>&1 &
+          for _ in $(seq 1 50); do curl -fsS -o /dev/null http://127.0.0.1:28792/api/health && break; sleep 0.2; done
+          deploy/smoke.sh deploy/smoke-checks.txt http://127.0.0.1:28792
+
+      - name: Server log
+        if: failure()
+        run: cat server.log || true
+
+  dependencies:
+    name: Server dependencies (cargo audit)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: RustSec advisories
+        working-directory: server
+        run: cargo audit
+
+  functions:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-24.04
+    env:
+      HAS_SUPABASE_SOURCE: ${{ secrets.SUPABASE_SOURCE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # The functions are deployed from the private KmerHosting/kmerhosting-supabase and use its
+      # _shared files. With a read-only token for it (secret SUPABASE_SOURCE_TOKEN, as in dash) all of
+      # them are checked; without it, what needs none of those files.
+      - name: Check out the Supabase backend (KmerHosting/kmerhosting-supabase)
+        if: env.HAS_SUPABASE_SOURCE == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: KmerHosting/kmerhosting-supabase
+          token: ${{ secrets.SUPABASE_SOURCE_TOKEN }}
+          path: supabase-source
+
+      - name: Types and tests, next to the shared files
+        if: env.HAS_SUPABASE_SOURCE == 'true'
+        run: functions/test.sh supabase-source HEAD
+
+      - name: Tests that need no shared file
+        if: env.HAS_SUPABASE_SOURCE != 'true'
+        run: |
+          echo "::notice::SUPABASE_SOURCE_TOKEN is not set: forum-mail and the types of the functions are not checked."
+          deno test --allow-env functions/_shared/forum-signature.test.ts functions/forum-auth functions/forum-media
+
+  deploy-files:
+    name: Scripts, systemd units and nginx site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: ShellCheck
+        run: |
+          set -Eeuo pipefail
+          mapfile -t scripts < <(git ls-files '*.sh')
+          shellcheck --version | head -2
+          shellcheck --severity=warning "${scripts[@]}"
+
+      - name: Install nginx
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nginx-light
+
+      - name: Installation in a temporary root, units, nginx, settings
+        run: sudo deploy/test/run.sh

@@ -29,40 +29,44 @@ Read this with `db/010_schema.sql`, `server/src/context.rs`, `server/src/page.rs
   `categories.*_count`, `tags.topic_count`, `posts.score, reaction_count`) are kept by triggers in
   `db/030_counters.sql`, nowhere else. Only published content counts.
 - Every file of `db/` can run twice, sets `lock_timeout`, and creates nothing outside the schema
-  `forum` except the role and the extensions. No reference to a table of `public` except inside
-  `forum.server_account_state`.
+  `forum` except the role and the extensions. The company's own tables are read only inside
+  `forum.server_account_state`, `forum.server_dashboard_session_end` and, while an import is open,
+  `forum.server_import_author`.
 
-## 2. Files and owners
+## 2. Files
 
-| Part | Files |
-| --- | --- |
-| A1 database, community | `db/020_security.sql`, `db/030_counters.sql`, `db/060_community.sql`, `db/080_seed.sql`, `db/test/*`, `server/src/community/*` |
-| A2 sign-in, safety | `db/040_auth.sql`, `server/src/auth/*`, `server/src/safety/*`, `functions/*`, the dash branch |
-| A3 content | `db/050_content.sql`, `server/src/content/*` except `views.rs`, `server/tests/content.rs` |
-| A4 interface | `server/src/content/views.rs`, `web/src/shell.tsx`, `web/src/styles/*`, `web/src/carbon/*`, `web/src/components/*`, `web/src/islands/{shell,content,member}.ts` |
-| A5 staff, search, import | `db/070_moderation.sql`, `server/src/moderation/*`, `server/src/search/*`, `server/src/import.rs`, `web/src/islands/staff.ts`, `web/src/staff/*` |
-| Integrator | everything else: `app.rs`, `page.rs`, `context.rs`, `error.rs`, `config.rs`, `Cargo.toml`, `lib/*.ts`, docs, deploy |
+| Part | Database | Server | Interface |
+| --- | --- | --- | --- |
+| Tables, roles, settings | `010_schema.sql`, `020_security.sql`, `080_seed.sql`, `090_close.sql` (always last) | `db.rs`, `context.rs`, `error.rs` | |
+| Counters | `030_counters.sql` | | |
+| Sign-in, safety | `040_auth.sql` | `auth/`, `safety/` | `functions/` (Edge Functions), `/forum/sign-in/` in KmerHosting/dash |
+| Content | `050_content.sql` | `content/` | `content/views.rs` with `web/src/styles`, `web/src/components`, `web/src/islands/{shell,content,member}.ts` |
+| Community | `060_community.sql` | `community/` | the same islands |
+| Staff, search, import | `070_moderation.sql` | `moderation/`, `search/`, `import.rs` | `web/src/staff`, `web/src/islands/staff.ts` |
+| Page and shell | | `app.rs`, `page.rs`, `messages.rs` | `web/src/shell.tsx`, `web/src/client.tsx`, `web/src/lib` |
 
-A small addition to a shared file (an error code, a dependency, a config value) is fine: keep it to
-that line and list it in your report. Interface texts go in `web/messages/en/<area>.json`, one file
-per area: `community`, `auth`, `safety`, `content`, `ui`, `moderation`, `admin`, `search`. English only;
-the other languages are written once the texts are final.
+`db/test/stub.sql` and `db/test/dev.sql` stand for the company's tables on a local database; they are never
+applied anywhere else.
+
+Interface texts are in `web/messages/<locale>/<area>.json`, one file per area: `community`, `auth`, `safety`,
+`content`, `ui`, `moderation`, `admin`, `search` and the others of `web/messages/en`. English is written first;
+a text missing in another language fails `bun run test:translations`.
 
 ## 3. SQL functions used across parts
 
-| Function | Owner | Meaning |
+| Function | File | Meaning |
 | --- | --- | --- |
-| `forum.create_topic(p_category text, p_kind text, p_title text, p_slug text, p_language text, p_body_md text, p_body_html text, p_tags text[], p_mentions text[], p_content_hash bytea, p_hold text[]) returns table (topic_id bigint, post_id bigint, state text)` | A3 | Creates topic and first post; `p_hold` not empty: state `held` and a review_queue row |
-| `forum.create_post(p_topic bigint, p_reply_to integer, p_body_md text, p_body_html text, p_mentions text[], p_content_hash bytea, p_hold text[]) returns table (post_id bigint, post_position integer, state text)` | A3 | A reply |
-| `forum.edit_post(p_post bigint, p_title text, p_tags text[], p_language text, p_body_md text, p_body_html text, p_mentions text[], p_content_hash bytea, p_hold text[]) returns text` | A3 | Keeps a revision; null title, tags or language: unchanged. Returns the state |
-| `forum.delete_post(p_post bigint, p_reason text)`, `forum.restore_post(p_post bigint)` | A3 | Soft delete by the author or staff (staff: audit log). Post 1 deletes the topic |
-| `forum.notify_post(p_post bigint) returns bigint[]` | A1 | Called by A3 after a post becomes public, and by A5 after an approval: writes reply, quote, mention and new_topic notifications once, returns the members to wake |
-| `forum.staff_log(p_action text, p_target_type text, p_target_id text, p_reason text, p_before jsonb, p_after jsonb)` | A1 | One line in the audit log, for the staff member asking; every staff action calls it |
-| `forum.set_post_state(p_post bigint, p_state text)` | A3 | Internal: publishes, holds or deletes and keeps the topic's state in step. Not granted to `forum_app`; called by A5's functions |
-| `forum.server_account_state(p_account uuid) returns table (email_verified boolean, active boolean, is_admin boolean, language text)` | A2 | The only read of the account tables |
-| `forum.setting(p_key text) returns jsonb` | A1 | A setting, or its default |
+| `forum.create_topic(p_category text, p_kind text, p_title text, p_slug text, p_language text, p_body_md text, p_body_html text, p_tags text[], p_mentions text[], p_content_hash bytea, p_hold text[]) returns table (topic_id bigint, post_id bigint, state text)` | `050_content.sql` | Creates topic and first post; `p_hold` not empty: state `held` and a review_queue row |
+| `forum.create_post(p_topic bigint, p_reply_to integer, p_body_md text, p_body_html text, p_mentions text[], p_content_hash bytea, p_hold text[]) returns table (post_id bigint, post_position integer, state text)` | `050_content.sql` | A reply |
+| `forum.edit_post(p_post bigint, p_title text, p_tags text[], p_language text, p_body_md text, p_body_html text, p_mentions text[], p_content_hash bytea, p_hold text[], p_slug text default null) returns text` | `050_content.sql` | Keeps a revision; null title, tags or language: unchanged. Returns the state |
+| `forum.delete_post(p_post bigint, p_reason text)`, `forum.restore_post(p_post bigint)` | `050_content.sql` | Soft delete by the author or staff (staff: audit log). Post 1 deletes the topic |
+| `forum.notify_post(p_post bigint) returns bigint[]` | `060_community.sql` | Called by the server after a post becomes public, by itself or after an approval: writes reply, quote, mention and new_topic notifications once, returns the members to wake |
+| `forum.staff_log(p_action text, p_target_type text, p_target_id text, p_reason text, p_before jsonb, p_after jsonb)` | `060_community.sql` | One line in the audit log, for the staff member asking; every staff action calls it |
+| `forum.set_post_state(p_post bigint, p_state text)` | `050_content.sql` | Internal: publishes, holds or deletes and keeps the topic's state in step. Not granted to `forum_app`; called by the staff's functions |
+| `forum.server_account_state(p_account uuid) returns table (email_verified boolean, active boolean, is_admin boolean, language text)` | `040_auth.sql` | The only read of the table of accounts by its id |
+| `forum.setting(p_key text) returns jsonb` | `020_security.sql` | A setting, or its default |
 
-Settings (defaults in `db/080_seed.sql`): `rules_version` 1, `first_posts_to_review` 2,
+Settings (defaults in `forum.setting_defaults()`, written as rows by `080_seed.sql`): `rules_version` 1, `first_posts_to_review` 2,
 `trust` (thresholds of levels 1 to 3), `limits` (per action and trust level),
 `registration_open` true, `embeddings_enabled` true.
 
@@ -81,41 +85,41 @@ Settings (defaults in `db/080_seed.sql`): `rules_version` 1, `first_posts_to_rev
 JSON, camelCase, under `/api`. Errors: `{"error":{"code","message",...}}`. Writes need the header
 `x-csrf-token` when signed in and always the forum's `Origin` (checked in `app.rs`).
 
-| Method and path | Owner | Body | Answer |
+| Method and path | Module | Body | Answer |
 | --- | --- | --- | --- |
-| GET /auth/start?return_to= , /auth/callback?code=&state= | A2 | | redirects |
-| POST /api/auth/sign-out | A2 | | 204 |
-| GET /api/auth/handle?name= | A2 | | `{available, code}` |
-| POST /api/auth/welcome | A2 | `{handle, acceptRules, returnTo?}`: `returnTo` is the `return_to` of /welcome | `{handle, next}`: go to `next`, a checked address of this site |
-| POST /api/me/rules | A2 | | 204 |
-| GET, PUT /api/me/settings | A2 | `Settings` | `Settings` |
-| POST, DELETE /api/me/avatar | A3 | multipart `file` | `{avatar}` |
-| GET /api/categories | A3 | | `Category[]` |
-| GET /api/topics?category=&sort=&kind=&language=&status=&tag=&page= | A3 | | `{topics: TopicSummary[], page: Paging}` |
-| POST /api/topics | A3 | `{category, kind, title, language, body, tags[], captcha?, website?, confirmPrivateData?}` | `{id, slug, state, url}` |
-| GET /api/topics/{id}?page= | A3 | | `Topic` |
-| POST /api/topics/{id}/posts | A3 | `{body, replyTo?, captcha?, website?, confirmPrivateData?}` | `{id, position, state, html}`: `html` is the reply as the server renders it |
-| GET /api/posts/{id}/source | A3 | | `{body, title?, tags?, language?}` |
-| PATCH /api/posts/{id} | A3 | `{body, title?, tags?, language?, confirmPrivateData?}` | `{state, bodyHtml, editedAt}` |
-| DELETE /api/posts/{id}, POST /api/posts/{id}/restore | A3 | `{reason?}` | 204 |
-| GET /api/posts/{id}/history | A3 | | `[{editor: Author, createdAt, title, body}]` |
-| POST /api/preview | A3 | `{body}` | `{html}` |
-| POST /api/uploads | A3 | multipart `file` | `Upload` |
-| GET, PUT, DELETE /api/drafts/{key}; GET /api/drafts | A3 | `{payload}` | `Draft` |
-| GET /api/tags?q= | A3 | | `[{slug, topicCount}]` |
-| GET /api/mentions?q= | A3 | | `Author[]` (max 8) |
-| PUT /api/posts/{id}/vote | A1 | `{value: -1 / 0 / 1}` | `{score, myVote}` |
-| PUT /api/posts/{id}/reactions/{kind} | A1 | `{on: bool}` | `{reactions: Reaction[]}` |
-| PUT /api/topics/{id}/solution | A1 | `{position: number / null}` | 204 |
-| PUT /api/topics/{id}/bookmark, /api/follows/{type}/{id or slug or handle} | A1 | `{on: bool}` | 204 |
-| PUT /api/topics/{id}/idea-status | A1 (staff) | `{status, note?}` | 204 |
-| GET /api/notifications?before= | A1 | | `{items: Notification[], unread}` |
-| POST /api/notifications/read | A1 | `{ids?: number[]}`; none: all | `{unread}` |
-| GET /api/events | A1 | | event stream: `notification` with `{unread, item}`, a comment every 25 s |
-| POST /api/reports | A5 | `{postId, reason, note?}` | 204 |
-| GET /api/search?q=&category=&kind=&language=&status=&sort=&page= | A5 | | `{results: SearchHit[], page: Paging}` |
-| GET /api/similar?title=&language= | A5 | | `TopicSummary[]` (max 5) |
-| /api/staff/... | A5 | | staff only |
+| GET /auth/start?return_to= , /auth/callback?code=&state= | auth | | redirects |
+| POST /api/auth/sign-out | auth | | 204 |
+| GET /api/auth/handle?name= | auth | | `{available, code}` |
+| POST /api/auth/welcome | auth | `{handle, acceptRules, returnTo?}`: `returnTo` is the `return_to` of /welcome | `{handle, next}`: go to `next`, a checked address of this site |
+| POST /api/me/rules | auth | | 204 |
+| GET, PUT /api/me/settings | auth | `Settings` | `Settings` |
+| POST, DELETE /api/me/avatar | content | multipart `file` | `{avatar}` |
+| GET /api/categories | content | | `Category[]` |
+| GET /api/topics?category=&sort=&kind=&language=&status=&tag=&page= | content | | `{topics: TopicSummary[], page: Paging}` |
+| POST /api/topics | content | `{category, kind, title, language, body, tags[], captcha?, website?, confirmPrivateData?}` | `{id, slug, state, url}` |
+| GET /api/topics/{id}?page= | content | | `Topic` |
+| POST /api/topics/{id}/posts | content | `{body, replyTo?, captcha?, website?, confirmPrivateData?}` | `{id, position, state, html}`: `html` is the reply as the server renders it |
+| GET /api/posts/{id}/source | content | | `{body, title?, tags?, language?}` |
+| PATCH /api/posts/{id} | content | `{body, title?, tags?, language?, confirmPrivateData?}` | `{state, bodyHtml, editedAt}` |
+| DELETE /api/posts/{id}, POST /api/posts/{id}/restore | content | `{reason?}` | 204 |
+| GET /api/posts/{id}/history | content | | `[{editor: Author, createdAt, title, body}]` |
+| POST /api/preview | content | `{body}` | `{html}` |
+| POST /api/uploads | content | multipart `file` | `Upload` |
+| GET, PUT, DELETE /api/drafts/{key}; GET /api/drafts | content | `{payload}` | `Draft` |
+| GET /api/tags?q= | content | | `[{slug, topicCount}]` |
+| GET /api/mentions?q= | content | | `Author[]` (max 8) |
+| PUT /api/posts/{id}/vote | community | `{value: -1 / 0 / 1}` | `{score, myVote}` |
+| PUT /api/posts/{id}/reactions/{kind} | community | `{on: bool}` | `{reactions: Reaction[]}` |
+| PUT /api/topics/{id}/solution | community | `{position: number / null}` | 204 |
+| PUT /api/topics/{id}/bookmark, /api/follows/{type}/{id or slug or handle} | community | `{on: bool}` | 204 |
+| PUT /api/topics/{id}/idea-status | community (staff) | `{status, note?}` | 204 |
+| GET /api/notifications?before= | community | | `{items: Notification[], unread}` |
+| POST /api/notifications/read | community | `{ids?: number[]}`; none: all | `{unread}` |
+| GET /api/events | community | | event stream: `notification` with `{unread, item}`, a comment every 25 s |
+| POST /api/reports | moderation | `{postId, reason, note?}` | 204 |
+| GET /api/search?q=&category=&kind=&language=&status=&sort=&page= | search | | `{results: SearchHit[], page: Paging}` |
+| GET /api/similar?title=&language= | search | | `TopicSummary[]` (max 5) |
+| /api/staff/... | moderation | | staff only: STAFF-API.md |
 
 `website` is the honeypot. A refusal the composer handles: `captcha_required`, `private_data`
 (with `kinds: string[]`: password, key, token, email, card, and `canConfirm`: false for a card number
@@ -127,26 +131,27 @@ widget is created with the action `forum-post`.
 
 Without a language prefix here; `context.href()` adds it. The server answers complete HTML.
 
-| Path | Owner | Notes |
+| Path | Module | Notes |
 | --- | --- | --- |
-| `/` , `/c/{slug}`, `/tags`, `/tags/{slug}`, `/ideas` | A3 data, A4 view | lists; `?sort=` etc. are canonical to the bare path; page 2 and later have their own canonical `?page=N` |
-| `/topics/{id}/{slug}` | A3, A4 | `/topics/{id}` and a wrong slug: 301. 30 posts a page. `#post-{position}` |
-| `/u/{handle}` | A3, A4 | |
-| `/search`, `/rules`, `/welcome`, `/new`, `/bookmarks`, `/notifications`, `/settings` | A3 routes, A4 view | noindex except `/rules`. The last ones are `views::application(...)` with one island |
-| `/staff`, `/staff/{section}` | A5 | island `StaffArea`; 404 for anyone else |
-| `/feed.xml`, `/c/{slug}/feed.xml`, `/sitemap.xml`, `/sitemaps/{n}.xml`, `/robots.txt`, `/llms.txt`, `/og/{id}.png`, `/og/default.png` | A3 | |
-| Old forum: `/?category=`, `/?q=`, `/topics/new`, `/login`, `/register`, `/moderation` | A3 | 301 |
+| `/` , `/c/{slug}`, `/tags`, `/tags/{slug}`, `/ideas` | content | lists; `?sort=` etc. are canonical to the bare path; page 2 and later have their own canonical `?page=N` |
+| `/topics/{id}/{slug}` | content | `/topics/{id}` and a wrong slug: 301. 30 posts a page. `#post-{position}` |
+| `/u/{handle}` | content | |
+| `/search`, `/rules`, `/welcome`, `/new`, `/bookmarks`, `/notifications`, `/settings` | content | noindex except `/rules`. The last ones are `views::application(...)` with one island |
+| `/staff`, `/staff/{section}` | moderation | island `StaffArea`; 404 for anyone else |
+| `/feed.xml`, `/c/{slug}/feed.xml`, `/sitemap.xml`, `/sitemaps/{n}.xml`, `/robots.txt`, `/llms.txt`, `/og/{id}.png`, `/og/default.png` | content | |
+| Old forum: `/?category=`, `/?q=`, `/topics/new`, `/login`, `/register`, `/moderation` | content | 301 |
+| `/unsubscribe` | auth | from an e-mail summary, without a session; GET shows, POST ends the summaries |
 
 ## 7. Islands
 
 `page::island(name, props, fallback)`. Texts with `t('area.name')`. The visitor is in
 `web/src/lib/viewer.ts`. Components of the interface come from `web/src/carbon`.
 
-A4: `HeaderActions` (language, theme, notifications bell, account), `PostActions` {post, topicId, canSignIn},
+For everyone: `HeaderActions` (language, theme, notifications bell, account), `PostActions` {post, topicId, canSignIn},
 `TopicActions` {topic}, `ReplyComposer` {topicId, can}, `NewTopic` {categories}, `ListFilters` {filters, view},
 `SearchBox` {query, filters}, `Welcome`, `SettingsPanel`, `NotificationsPanel`, `Bookmarks`, `FollowButton` {type, id, on}.
-A5: `StaffArea` {section}, `TopicModeration` {topic} (shown by A4's view when `can.moderate`), `ReportDialog`
-(imported by A4 from `web/src/staff/report-dialog.tsx`: `openReport(postId: number)`).
+For the staff: `StaffArea` {section}, `TopicModeration` {topic} (shown when `can.moderate`), `ReportDialog`
+(imported from `web/src/staff/report-dialog.tsx`: `openReport(postId: number)`).
 
 ## 8. Design and writing rules (from the owner)
 
@@ -165,7 +170,8 @@ A5: `StaffArea` {section}, `TopicModeration` {topic} (shown by A4's view when `c
 - Database: `db/test/reset.sh forum_<name>` builds a database on the local container
   (127.0.0.1:55432, `postgres` and `supabase_admin` with password `postgres`), then `psql -f`.
 - Server: `FORUM_TEST_DB=forum_<name> cargo test`. A test that needs the database is skipped with a
-  message when the variable is missing. Use your own database name.
-- Web: `bun run typecheck`, `bun run test`, `bun run build`.
+  message when the variable is missing.
+- Web: `bun run check` (rules, translations, types, tests, build).
+- Deployment: `deploy/test/run.sh`, as root.
 - Run by hand: `DATABASE_URL=postgres://forum_app:forum_app@127.0.0.1:55432/forum_<name>
   FORUM_ORIGIN=http://127.0.0.1:<port> PORT=<port> FORUM_INSECURE_LOCAL=1 WEB_DIST=web/dist`.
