@@ -86,7 +86,7 @@ JSON, camelCase, under `/api`. Errors: `{"error":{"code","message",...}}`. Write
 | GET /auth/start?return_to= , /auth/callback?code=&state= | A2 | | redirects |
 | POST /api/auth/sign-out | A2 | | 204 |
 | GET /api/auth/handle?name= | A2 | | `{available, code}` |
-| POST /api/auth/welcome | A2 | `{handle, acceptRules}` | `{handle}` |
+| POST /api/auth/welcome | A2 | `{handle, acceptRules, returnTo?}`: `returnTo` is the `return_to` of /welcome | `{handle, next}`: go to `next`, a checked address of this site |
 | POST /api/me/rules | A2 | | 204 |
 | GET, PUT /api/me/settings | A2 | `Settings` | `Settings` |
 | POST, DELETE /api/me/avatar | A3 | multipart `file` | `{avatar}` |
@@ -118,8 +118,10 @@ JSON, camelCase, under `/api`. Errors: `{"error":{"code","message",...}}`. Write
 | /api/staff/... | A5 | | staff only |
 
 `website` is the honeypot. A refusal the composer handles: `captcha_required`, `private_data`
-(with `kinds: string[]`: password, key, token, email, card), `duplicate` (with `url`),
-`too_many_links`, `word_blocked`, `rate_limited` (with `retryAfter` in seconds).
+(with `kinds: string[]`: password, key, token, email, card, and `canConfirm`: false for a card number
+or a private key), `duplicate` (with `url`), `too_many_links` (with `max`), `word_blocked`,
+`captcha_failed`, `address_blocked`, `rate_limited` (with `retryAfter` in seconds). The Turnstile
+widget is created with the action `forum-post`.
 
 ## 6. Pages
 
