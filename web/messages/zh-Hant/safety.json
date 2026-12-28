@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "發文前請先完成安全驗證。",
+  "error.captcha_failed": "安全驗證未通過，請重試。",
+  "error.private_data": "您的文字似乎包含私密資料，例如密碼、金鑰、電子郵件地址或卡號。請移除後再發文。",
+  "error.word_blocked": "您的文字包含此處不允許的內容。請閱讀社群規則。",
+  "error.too_many_links": "您的文字包含過多連結。目前最多可加入 {max} 個。",
+  "error.duplicate": "您已發表過這段文字。",
+  "error.address_blocked": "無法從您的網路發文。如果您認為這是誤判，請聯絡支援團隊。"
+}

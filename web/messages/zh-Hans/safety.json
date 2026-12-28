@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "发帖前请先完成安全验证。",
+  "error.captcha_failed": "安全验证未通过，请重试。",
+  "error.private_data": "您的文字似乎包含私密数据，例如密码、密钥、邮箱地址或卡号。请移除后再发帖。",
+  "error.word_blocked": "您的文字包含此处不允许的内容。请阅读社区规则。",
+  "error.too_many_links": "您的文字包含过多链接。目前最多可添加 {max} 个。",
+  "error.duplicate": "您已发布过这段文字。",
+  "error.address_blocked": "无法从您的网络发帖。如果您认为这是误判，请联系支持团队。"
+}

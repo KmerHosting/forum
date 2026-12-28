@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Veuillez effectuer le contrôle de sécurité avant de publier.",
+  "error.captcha_failed": "Le contrôle de sécurité a échoué. Veuillez réessayer.",
+  "error.private_data": "Votre texte semble contenir des données privées, comme un mot de passe, une clé, une adresse e-mail ou un numéro de carte. Retirez-les avant de publier.",
+  "error.word_blocked": "Votre texte contient un élément qui n’est pas autorisé ici. Veuillez lire les règles de la communauté.",
+  "error.too_many_links": "Votre texte contient trop de liens. Vous pouvez en ajouter {max} au plus pour le moment.",
+  "error.duplicate": "Vous avez déjà publié ce texte.",
+  "error.address_blocked": "Il n’est pas possible de publier depuis votre réseau. Contactez le support si vous pensez que c’est une erreur."
+}

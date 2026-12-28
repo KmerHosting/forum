@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Zanim coś opublikujesz, przejdź kontrolę bezpieczeństwa.",
+  "error.captcha_failed": "Kontrola bezpieczeństwa się nie powiodła. Spróbuj ponownie.",
+  "error.private_data": "Twój tekst może zawierać prywatne dane, na przykład hasło, klucz, adres e-mail lub numer karty. Usuń je przed publikacją.",
+  "error.word_blocked": "Twój tekst zawiera coś, co jest tu niedozwolone. Przeczytaj zasady społeczności.",
+  "error.too_many_links": "Twój tekst ma za dużo linków. Teraz możesz dodać najwyżej {max}.",
+  "error.duplicate": "Ten tekst jest już opublikowany z Twojego konta.",
+  "error.address_blocked": "Publikowanie z Twojej sieci nie jest możliwe. Jeśli uważasz, że to pomyłka, skontaktuj się ze wsparciem."
+}

@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Lütfen göndermeden önce güvenlik kontrolünü tamamlayın.",
+  "error.captcha_failed": "Güvenlik kontrolü başarısız oldu. Lütfen tekrar deneyin.",
+  "error.private_data": "Metniniz parola, anahtar, e-posta adresi veya kart numarası gibi özel veriler içeriyor olabilir. Göndermeden önce bunları kaldırın.",
+  "error.word_blocked": "Metniniz burada izin verilmeyen bir şey içeriyor. Lütfen topluluk kurallarını okuyun.",
+  "error.too_many_links": "Metninizde çok fazla bağlantı var. Şu anda en fazla şu kadar ekleyebilirsiniz: {max}.",
+  "error.duplicate": "Bu metni zaten gönderdiniz.",
+  "error.address_blocked": "Ağınızdan gönderi yazılamıyor. Bunun bir hata olduğunu düşünüyorsanız destekle iletişime geçin."
+}

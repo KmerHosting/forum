@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Completa il controllo di sicurezza prima di pubblicare.",
+  "error.captcha_failed": "Il controllo di sicurezza non è riuscito. Riprova.",
+  "error.private_data": "Il tuo testo sembra contenere dati privati, come una password, una chiave, un indirizzo email o un numero di carta. Rimuovili prima di pubblicare.",
+  "error.word_blocked": "Il tuo testo contiene qualcosa che qui non è consentito. Leggi le regole della community.",
+  "error.too_many_links": "Il tuo testo ha troppi link. Per ora puoi aggiungerne al massimo {max}.",
+  "error.duplicate": "Hai già pubblicato questo testo.",
+  "error.address_blocked": "Non è possibile pubblicare dalla tua rete. Contatta l’assistenza se pensi che sia un errore."
+}
