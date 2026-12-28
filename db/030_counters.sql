@@ -624,25 +624,30 @@ begin
   perform forum.recount_tags(array(select distinct x.tag_id from forum.topic_tags x join forum.topics t on t.id = x.topic_id where t.author_id = p_member));
 end $$;
 
+create or replace function forum.members_shadow_ban() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform forum.recount_shadow_ban(new.id);
+  return null;
+end $$;
+create or replace trigger members_shadow_ban after update of shadow_banned on forum.members
+  for each row when (old.shadow_banned is distinct from new.shadow_banned) execute function forum.members_shadow_ban();
+
 -- The member's state, from their sanctions in force.
 create or replace function forum.apply_sanctions(p_member bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   v_state text;
   v_shadow boolean;
-  v_was boolean;
 begin
-  select m.shadow_banned into v_was from forum.members m where m.id = p_member for no key update;
-  if not found then return; end if;
+  -- One at a time: the next statement then sees every sanction already written.
+  perform 1 from forum.members m where m.id = p_member for no key update;
   select case when bool_or(s.kind = 'ban') then 'banned' when bool_or(s.kind = 'suspension') then 'suspended' else 'active' end,
     coalesce(bool_or(s.kind = 'shadow_ban'), false) into v_state, v_shadow
   from forum.sanctions s where s.member_id = p_member and s.lifted_at is null and (s.until is null or s.until > now());
   update forum.members set state = v_state, shadow_banned = v_shadow where id = p_member and (state, shadow_banned) is distinct from (v_state, v_shadow);
   if v_state = 'banned' then
     delete from forum.sessions where member_id = p_member;
-  end if;
-  if v_was <> v_shadow then
-    perform forum.recount_shadow_ban(p_member);
   end if;
 end $$;
 
@@ -659,17 +664,10 @@ create or replace trigger sanctions_changed after insert or update or delete on 
 create or replace function forum.server_expire_sanctions() returns timestamptz
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform forum.apply_sanctions(m.id) from (
-    select o.id from forum.members o
-    where (o.state <> 'active' or o.shadow_banned) and not exists (
-      select 1 from forum.sanctions s where s.member_id = o.id and s.lifted_at is null and (s.until is null or s.until > now())
-        and s.kind = case when o.state = 'banned' then 'ban' when o.state = 'suspended' then 'suspension' else 'shadow_ban' end)
-      or o.shadow_banned and not exists (
-      select 1 from forum.sanctions s where s.member_id = o.id and s.lifted_at is null and (s.until is null or s.until > now()) and s.kind = 'shadow_ban')
-    order by o.id limit 500) m;
-  return (select min(s.until) from forum.sanctions s where s.lifted_at is null and s.until > now());
+  -- The trigger above does the rest.
+  update forum.sanctions set lifted_at = until where lifted_at is null and until <= now();
+  return (select min(s.until) from forum.sanctions s where s.lifted_at is null);
 end $$;
-create index if not exists members_sanctioned_idx on forum.members (id) where state <> 'active' or shadow_banned;
 
 -- Upkeep -----------------------------------------------------------------------------------------
 

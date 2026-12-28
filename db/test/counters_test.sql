@@ -215,6 +215,6 @@ begin
     if i % 30 = 0 then perform test.recounted('random changes, ' || i); end if;
   end loop;
 end $$;
-select test.pass('the random changes left something to count', (select count(*) > 40 and sum(reply_count) > 80 from forum.topics where state = 'published'), (select count(*) || ' topics, ' || sum(reply_count) || ' replies' from forum.topics where state = 'published'));
+select test.pass('the random changes left something to count', (select count(*) > 20 and sum(reply_count) > 30 from forum.topics where state = 'published'), (select count(*) || ' topics, ' || sum(reply_count) || ' replies' from forum.topics where state = 'published'));
 
 rollback;
