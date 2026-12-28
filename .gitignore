@@ -3,5 +3,6 @@ node_modules/
 web/dist/
 web/.ssr/
 .env
+release/
 *.tar.gz
 *.sha256

@@ -1,0 +1,72 @@
+name: Release artifacts
+
+# Production servers have no compiler: each release carries a static x86_64 Linux build (musl), with
+# the built interface, the SQL, deploy/ and the SHA-256, attached to the GitHub release. release.yml
+# runs this after a release is published; it can also be run by hand for an existing tag. The work is
+# in scripts/package.sh, which works the same on any machine: when GitHub Actions cannot run
+# here, build it there and attach the two files (DEPLOY-PROD.md, step 2). This deploys nothing.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build (for example v1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-artifacts-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and attach the release
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag }}
+      ASSET: kmerhosting-forum-x86_64-linux.tar.gz
+    steps:
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.+-]+)?$ ]] || { echo "::error::Not a release tag: $TAG"; exit 1; }
+
+      - name: Check out the release
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: The tag is the version of the code
+        run: test "$TAG" = "v$(cat version.txt)"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+
+      - name: Set up Rust (static musl target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Install musl tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+
+      - name: Build, package and check
+        run: scripts/package.sh release
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          # The archive first: servers wait for the .sha256, so they never take a half upload.
+          gh release upload "$TAG" "release/$ASSET" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "release/$ASSET.sha256" --clobber --repo "$GITHUB_REPOSITORY"

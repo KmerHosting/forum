@@ -6,7 +6,8 @@ clone="${1:?usage: test.sh <kmerhosting-supabase clone> [ref]}"; ref="${2:-origi
 here="$(cd "$(dirname "$0")" && pwd)"; work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 git -C "$clone" archive "$ref" supabase/functions/_shared | tar -x -C "$work"
 for file in "$here"/_shared/*; do
-  [[ ! -e "$work/supabase/functions/_shared/$(basename "$file")" ]] || { echo "$(basename "$file") already exists in _shared" >&2; exit 1; }
+  # Files named forum-* belong to the forum there too, once they are merged; no other name may be taken.
+  [[ "$(basename "$file")" == forum-* ]] || { echo "$(basename "$file"): a shared file of the forum is named forum-*" >&2; exit 1; }
 done
 cp -r "$here"/_shared "$here"/forum-* "$work/supabase/functions/"
 cd "$work/supabase/functions"
