@@ -16,6 +16,7 @@ use sha2::Digest;
 
 use crate::app::{AppState, Shared};
 use crate::config::Config;
+use crate::content::markdown;
 use crate::context::{Context, Role};
 use crate::error::ApiError;
 
@@ -50,6 +51,7 @@ pub struct Submission<'a> {
     /// `topic`, `reply` or `edit`.
     pub action: &'static str,
     pub title: Option<&'a str>,
+    pub tags: &'a [String],
     pub body_md: &'a str,
     /// Turnstile answer, asked from new members.
     pub captcha: Option<&'a str>,
@@ -119,10 +121,25 @@ pub async fn check(
     per_minute(state, context, "check", 30)?;
     refuse_banned_address(state, context).await?;
 
-    let all = match submission.title {
-        Some(title) => format!("{title}\n{}", submission.body_md),
-        None => submission.body_md.to_string(),
-    };
+    // Also as it will be read: "4111 **1111**" or "&shy;" inside a word hides nothing.
+    let shown = markdown::shown(
+        submission.body_md,
+        &markdown::Settings {
+            origin: &state.config.origin,
+            media: state.config.media_base(),
+            topic: None,
+            trusted: false,
+        },
+    );
+    let title = submission.title.unwrap_or_default();
+    let all = [
+        title,
+        &submission.tags.join("\n"),
+        submission.body_md,
+        &shown.text,
+        &shown.links.join("\n"),
+    ]
+    .join("\n");
     refuse_private_data(private_data::find(&all), submission.confirmed_private_data)?;
 
     let rules = state.limits.rules(state).await?;
@@ -132,7 +149,8 @@ pub async fn check(
         Some(Action::Hold) => hold.push("words"),
         None => {}
     }
-    let links = links::count(&all);
+    // Those a reader can follow: what only looks like code to a simpler reading counts too.
+    let links = links::count(title) + shown.links.iter().filter(|a| links::count(a) > 0).count();
     let most = rules.links[level] as usize;
     if links > most {
         return Err(ApiError::bad_request("too_many_links").with("max", most));
@@ -184,7 +202,7 @@ pub async fn check(
     Ok(Verdict { hold, content_hash })
 }
 
-/// For the other public texts of a member (name, bio), which no one reviews: a word rule of any
+/// For the other public texts of a member (name, bio, tags), which no one reviews: a word rule of any
 /// kind, private data or a link too many refuses them. New members put no link.
 pub async fn check_text(state: &AppState, context: &Context, text: &str) -> Result<(), ApiError> {
     refuse_private_data(private_data::find(text), false)?;

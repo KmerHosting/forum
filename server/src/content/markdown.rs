@@ -107,6 +107,40 @@ pub fn references(text: &str) -> References {
     found
 }
 
+/// What a reader of a text sees of it, for the checks before it is published.
+#[derive(Debug, Default)]
+pub struct Shown {
+    /// The words without the marks of Markdown, its entities read.
+    pub text: String,
+    /// Where its links to other sites lead.
+    pub links: Vec<String>,
+}
+
+pub fn shown(text: &str, settings: &Settings<'_>) -> Shown {
+    let arena = Arena::new();
+    let root = parse_document(&arena, text, &options());
+    let mut shown = Shown::default();
+    for node in root.descendants() {
+        match &node.data().value {
+            NodeValue::Text(text) => shown.text.push_str(text),
+            NodeValue::Code(code) => shown.text.push_str(&code.literal),
+            NodeValue::HtmlInline(html) => shown.text.push_str(html),
+            NodeValue::CodeBlock(block) => shown.text.extend(["\n", &block.literal]),
+            NodeValue::HtmlBlock(block) => shown.text.extend(["\n", &block.literal]),
+            NodeValue::SoftBreak | NodeValue::LineBreak => shown.text.push('\n'),
+            NodeValue::Image(link) if own_image(&link.url, settings.media).is_some() => {}
+            NodeValue::Link(link) | NodeValue::Image(link) => {
+                if let Some(Target::Outside(url)) = target(&link.url, settings) {
+                    shown.links.push(url.into());
+                }
+            }
+            value if value.block() => shown.text.push('\n'),
+            _ => {}
+        }
+    }
+    shown
+}
+
 pub fn render(text: &str, known: &Known, settings: &Settings<'_>) -> Rendered {
     let deadline = Instant::now() + HIGHLIGHT_TIME;
     if let Some(rendered) = render_until(text, known, settings, deadline)
@@ -425,8 +459,14 @@ fn quote_link(name: &str, position: i32, known: &Known, settings: &Settings<'_>)
 
 // Links and images -----------------------------------------------------------------------------
 
-/// The opening tag of a link, or `None` when its address is not one we link to.
-fn open_link(address: &str, settings: &Settings<'_>) -> Option<String> {
+enum Target {
+    /// A page of the forum: its path, without a language.
+    Own(String),
+    Outside(Url),
+}
+
+/// Where a link leads, or `None` when it is not an address we link to.
+fn target(address: &str, settings: &Settings<'_>) -> Option<Target> {
     let address = address.trim();
     let origin = Url::parse(settings.origin).ok()?;
     let local = address.starts_with('/') && !address.starts_with("//") && !address.contains('\\');
@@ -436,15 +476,14 @@ fn open_link(address: &str, settings: &Settings<'_>) -> Option<String> {
         Url::parse(address).ok()?
     };
     if url.origin() == origin.origin() {
+        // One address in every language; `localize` adds the reader's.
         let path = url.path();
-        // Not an address of the interface.
+        let path = crate::locale::strip_prefix(path).unwrap_or(path);
+        // Not an address of the interface. "/fr//host" without its language is another site.
         if path.starts_with("/api/") || path.starts_with("/auth/") || path.starts_with("//") {
             return None;
         }
-        // One address in every language; `localize` adds the reader's.
-        let mut link = crate::locale::strip_prefix(path)
-            .unwrap_or(path)
-            .to_string();
+        let mut link = path.to_string();
         if let Some(query) = url.query() {
             link.push('?');
             link.push_str(query);
@@ -453,7 +492,7 @@ fn open_link(address: &str, settings: &Settings<'_>) -> Option<String> {
             link.push('#');
             link.push_str(fragment);
         }
-        return Some(format!("<a class=\"kf-ref\" href=\"{}\">", escape(&link)));
+        return Some(Target::Own(link));
     }
     let web = matches!(url.scheme(), "http" | "https") && url.has_host();
     // "https://kmerhosting.com@example.com" shows one name and goes to another.
@@ -461,6 +500,17 @@ fn open_link(address: &str, settings: &Settings<'_>) -> Option<String> {
     if misleading || !(web || url.scheme() == "mailto") {
         return None;
     }
+    Some(Target::Outside(url))
+}
+
+/// The opening tag of a link, or `None` when its address is not one we link to.
+fn open_link(address: &str, settings: &Settings<'_>) -> Option<String> {
+    let url = match target(address, settings)? {
+        Target::Own(link) => {
+            return Some(format!("<a class=\"kf-ref\" href=\"{}\">", escape(&link)));
+        }
+        Target::Outside(url) => url,
+    };
     let rel = if settings.trusted {
         "ugc noopener"
     } else {
@@ -827,6 +877,42 @@ mod tests {
     }
 
     #[test]
+    fn the_checks_read_what_a_reader_sees() {
+        let links = |text: &str| shown(text, &settings(false)).links;
+        // Not code for a reader, whatever it looks like.
+        for text in [
+            "\\`https://evil.example/\\`",
+            "- a\n  ```\nhttps://evil.example/",
+            "<pre>\n```\n</pre>\n\nhttps://evil.example/",
+            "[a](/&Tab;/evil.example)",
+            "![a](https://evil.example/)",
+            "[a][1]\n\n[1]: https://evil.example/",
+        ] {
+            let found = links(text);
+            assert_eq!(found.len(), 1, "{text:?} {found:?}");
+            assert!(found[0].contains("://evil.example/"), "{found:?}");
+        }
+        let own = format!("![a](https://media.example/forum-media/{KEY}/640.webp#640x480)");
+        for text in [
+            "`https://evil.example`",
+            "```\nhttps://evil.example\n```",
+            "[a](/topics/1/x) https://forum.kmerhosting.com/tags",
+            &own,
+        ] {
+            assert!(links(text).is_empty(), "{text:?}");
+        }
+        for (text, expected) in [
+            ("cas**i**no", "casino"),
+            ("cas&shy;ino", "cas\u{ad}ino"),
+            ("4111 **1111** 1111", "4111 1111 1111"),
+            ("a\n\n`b`\n- c", "a\nb\n"),
+        ] {
+            let found = shown(text, &settings(false)).text;
+            assert!(found.contains(expected), "{text:?} {found:?}");
+        }
+    }
+
+    #[test]
     fn links_say_who_wrote_them() {
         let link = html("[a](https://example.com/x?a=1&b=2)");
         assert!(
@@ -857,6 +943,10 @@ mod tests {
             "/\\evil.example",
             "javascript:alert(1)",
             "https://kmerhosting.com@evil.example/",
+            "/fr//evil.example/x",
+            "/FR//evil.example/x",
+            "https://forum.kmerhosting.com/fr//evil.example/x",
+            "/fr/api/me/settings",
             "/api/me/settings",
             "https://forum.kmerhosting.com/auth/start?return_to=x",
             "data:text/html,x",

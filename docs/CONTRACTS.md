@@ -20,7 +20,8 @@ Read this with `db/010_schema.sql`, `server/src/context.rs`, `server/src/page.rs
   `members.shadow_banned`, `sessions`, `sign_in_codes`, `ip_bans`, `rate_events`. Plain
   `insert/update/delete` is granted only for a member's own simple rows (drafts, bookmarks,
   follows, preferences, reading a notification). Every other write goes through a
-  `security definer` function (`set search_path = ''`, `revoke execute ... from public`,
+  `security definer` function (`set search_path = ''`, which `db/090_close.sql` turns into
+  `pg_catalog, pg_temp` for every function so that temporary objects are never used; `revoke execute ... from public`,
   `grant execute ... to forum_app`) that checks who asks itself.
 - Functions for the server's own work are named `forum.server_*`.
 - A refusal is `raise exception '<code>' using errcode = 'FR403'` (400, 401, 403, 404, 409, 429).

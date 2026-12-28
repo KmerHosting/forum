@@ -579,11 +579,15 @@ fn post(
     let own = member.is_some_and(|member| member.id == author_id);
     let published = post_state == "published" && subject.topic.state == "published";
     let deleted = post_state == "deleted";
+    let author = author(state, row, "author_")?.ok_or(sqlx::Error::RowNotFound)?;
+    // The text of an administrator is for administrators, as in forum.edit_post.
+    let may_correct =
+        staff && (own || author.role != "admin" || context.require_staff(Role::Admin).is_ok());
     let open = !subject.topic.locked;
     let can = PostRights {
         edit: !deleted
             && writer.is_some_and(|writer| {
-                staff || (own && open && may_edit(writer.trust_level, created_at))
+                may_correct || (own && open && may_edit(writer.trust_level, created_at))
             }),
         delete: !deleted && writer.is_some() && (staff || (own && open)),
         restore: deleted
@@ -600,7 +604,7 @@ fn post(
     Ok(Post {
         id,
         position,
-        author: author(state, row, "author_")?.ok_or(sqlx::Error::RowNotFound)?,
+        author,
         body_html: if deleted && !staff {
             String::new()
         } else {
@@ -795,7 +799,9 @@ pub async fn profile(
     }
     let me = context.member_id();
     let sql = concat!(
-        "select a.id, a.bio, a.topic_count, a.post_count, a.solution_count, a.created_at, ",
+        // What a banned member wrote about themselves goes with them.
+        "select a.id, case when (a.state = 'banned' or a.id = any (forum.hidden_authors()))
+           and a.id is distinct from forum.me() and not forum.is_staff() then '' else a.bio end as bio, a.topic_count, a.post_count, a.solution_count, a.created_at, ",
         author_columns!("a", "author_"),
         ", exists (select 1 from forum.follows f where f.member_id = $2 and f.target_type = 'member' and f.target_id = a.id) as following
          from forum.members a where lower(a.handle) = lower($1)"

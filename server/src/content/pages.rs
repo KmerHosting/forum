@@ -21,7 +21,7 @@ use crate::app::{AppState, Shared, answer, redirect};
 use crate::context::Context;
 use crate::error::ApiError;
 use crate::page::{self, Page};
-use crate::{safety, search};
+use crate::search;
 
 pub fn routes() -> Router<Shared> {
     Router::new()
@@ -739,7 +739,7 @@ async fn search_page(State(state): State<Shared>, context: Context) -> Response 
             };
             (Vec::new(), page)
         } else {
-            safety::limit(&state, &context, "search").await?;
+            // Counts one search.
             search::find(&state, &context, &query, &filters).await?
         };
         let mut tx = state.db.begin(&context).await?;

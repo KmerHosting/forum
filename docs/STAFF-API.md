@@ -57,6 +57,8 @@ RFC 3339, UTC. No answer holds an e-mail address, an IP address, a hash of one, 
 
 - **Who may act on whom.** Nobody on themselves. A moderator on members only. An administrator on
   members and moderators. Administrators are managed in the KmerHosting dashboard, never here.
+  A suspended moderator is a plain member. A moderator does not review or judge a report about their
+  own post, and does not change the text of an administrator (`not_allowed`).
 - **Reports.** Three open reports by different active members of trust level 1 or more hold the
   post. Posts of the staff are never held that way. Someone whose report was handled cannot report
   the same text again until it is edited.
