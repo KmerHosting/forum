@@ -818,11 +818,15 @@ pub async fn save_setting(
 ) -> Response {
     let result = async {
         context.require_staff(Role::Admin)?;
+        let (key, value) = (id(key)?, body(input)?.value);
         let query = sqlx::query("select forum.staff_save_setting($1, $2)")
-            .bind(id(key)?)
-            .bind(body(input)?.value);
+            .bind(&key)
+            .bind(&value);
         let done = act(&state, &context, query).await?;
         state.limits.refresh();
+        if key == "embeddings_enabled" {
+            state.search.set_enabled(value == Value::Bool(true));
+        }
         Ok(done)
     };
     answer(&state, &context, result.await)

@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn the_next_seven_o_clock() {
-        let hour = |hours| Duration::from_secs(hours * 3600);
+        let hour = |hours: u64| Duration::from_secs(hours * 3600);
         assert_eq!(
             until_next(datetime!(2026-12-28 5:00 UTC), CLOSE_AT),
             hour(2)

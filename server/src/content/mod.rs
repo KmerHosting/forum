@@ -93,3 +93,69 @@ pub mod text {
         }
     }
 }
+
+/// Replaced by content/query.rs of the content part.
+pub mod query {
+    use sqlx::Row;
+
+    use super::model::{Author, CategoryRef, TopicSummary};
+    use crate::app::AppState;
+    use crate::context::Context;
+    use crate::db::Tx;
+    use crate::error::ApiError;
+
+    /// These topics, in this order. One the visitor may not see is left out.
+    pub async fn summaries(
+        tx: &mut Tx,
+        state: &AppState,
+        _context: &Context,
+        ids: &[i64],
+    ) -> Result<Vec<TopicSummary>, ApiError> {
+        let rows = sqlx::query(
+            "select t.*, c.slug as c_slug, c.name as c_name, c.icon as c_icon, a.handle, a.avatar_path, a.role, a.trust_level, a.reputation
+             from unnest($1::bigint[]) with ordinality w(id, place) join forum.topics t on t.id = w.id
+             join forum.categories c on c.id = t.category_id join forum.members a on a.id = t.author_id order by w.place",
+        )
+        .bind(ids)
+        .fetch_all(&mut **tx)
+        .await?;
+        rows.iter()
+            .map(|row| {
+                let avatar: Option<String> = row.try_get("avatar_path")?;
+                Ok(TopicSummary {
+                    id: row.try_get("id")?,
+                    slug: row.try_get("slug")?,
+                    title: row.try_get("title")?,
+                    kind: row.try_get("kind")?,
+                    language: row.try_get("language")?,
+                    state: row.try_get("state")?,
+                    idea_status: row.try_get("idea_status")?,
+                    category: CategoryRef {
+                        slug: row.try_get("c_slug")?,
+                        name: row.try_get("c_name")?,
+                        icon: row.try_get("c_icon")?,
+                    },
+                    author: Author {
+                        handle: row.try_get("handle")?,
+                        avatar: avatar.map(|path| state.media_url(&path)),
+                        role: row.try_get("role")?,
+                        trust_level: row.try_get("trust_level")?,
+                        reputation: row.try_get("reputation")?,
+                    },
+                    tags: Vec::new(),
+                    pinned: row.try_get("is_pinned")?,
+                    locked: row.try_get("is_locked")?,
+                    solved: row.try_get::<Option<i64>, _>("solution_post_id")?.is_some(),
+                    score: row.try_get("score")?,
+                    reply_count: row.try_get("reply_count")?,
+                    view_count: row.try_get("view_count")?,
+                    created_at: row.try_get("created_at")?,
+                    last_activity_at: row.try_get("last_activity_at")?,
+                    last_author: None,
+                    excerpt: String::new(),
+                })
+            })
+            .collect::<Result<_, sqlx::Error>>()
+            .map_err(ApiError::from)
+    }
+}
