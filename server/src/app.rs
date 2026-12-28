@@ -36,6 +36,7 @@ pub struct AppState {
     /// Notifications sent to the open tabs of a member.
     pub hub: community::Hub,
     pub limits: safety::Limits,
+    pub sessions: auth::AccountChecks,
     pub search: search::Engine,
 }
 
@@ -54,6 +55,7 @@ impl AppState {
             shells: Shells::load(&config.web_dist),
             hub: community::Hub::default(),
             limits: safety::Limits::default(),
+            sessions: auth::AccountChecks::default(),
             search: search::Engine::load(&config),
             config,
         }))
@@ -247,8 +249,11 @@ async fn prepare(State(state): State<Shared>, mut request: Request, next: Next) 
         ip_hash: safety::ip_hash(&state.config, ip),
         session: None,
     };
-    if !is_file_path(&path) {
-        match auth::read_session(&state, headers).await {
+    // The unsubscribe link of an e-mail works without a session, and never reads one: its token is
+    // all it goes by, so it needs no origin check either (RFC 8058, the mail service posts to it).
+    let by_token = path == auth::UNSUBSCRIBE_PATH;
+    if !is_file_path(&path) && !by_token {
+        match auth::read_session(&state, request.method(), headers).await {
             Ok(session) => context.session = session,
             Err(error) => return finish(&state, &context, fail(&state, &context, error)),
         }
@@ -256,7 +261,8 @@ async fn prepare(State(state): State<Shared>, mut request: Request, next: Next) 
     if !matches!(
         *request.method(),
         Method::GET | Method::HEAD | Method::OPTIONS
-    ) && let Err(error) = check_origin(&state, &context, headers)
+    ) && !by_token
+        && let Err(error) = check_origin(&state, &context, headers)
     {
         return finish(&state, &context, fail(&state, &context, error));
     }
