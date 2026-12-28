@@ -52,7 +52,7 @@ for (const name of [...used].sort()) {
 
 const server = join(root, '..', 'server', 'src', 'content')
 const wanted = new Set(CHOICES)
-for (const match of readFileSync(join(server, 'views.rs'), 'utf8').matchAll(/\bicon\("(\w+)"/g)) wanted.add(match[1])
+for (const match of readFileSync(join(server, 'views.rs'), 'utf8').matchAll(/\b(?:icon|stat|empty)\(\s*"(\w+)"/g)) wanted.add(match[1])
 let rust = `//! Carbon icons used by the server's pages, and those an administrator may give to a category or a\n//! badge. Written by web/scripts/icons.ts from @carbon/icons.\n\n/// (name, view box, markup), sorted by name.\n#[rustfmt::skip]\npub const ICONS: &[(&str, &str, &str)] = &[\n`
 for (const name of [...wanted].sort()) {
   const [box, inner] = glyphs(name).default

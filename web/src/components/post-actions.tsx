@@ -199,7 +199,7 @@ export default function PostActions(props: { post: Post; topicId: number; canSig
               <ul class="kf-menu">
                 {item(t('ui.post.copy_link'), () => void share())}
                 <Show when={post.can.edit}>{item(t('ui.post.edit'), () => showEditor(true))}</Show>
-                <Show when={post.can.history && edits() > 0}>{item(t('ui.history.title'), () => setHistory(true))}</Show>
+                <Show when={edits() > 0 && (post.can.history || post.can.edit)}>{item(t('ui.history.title'), () => setHistory(true))}</Show>
                 <Show when={post.can.restore}>{item(t('ui.post.restore'), () => void restore())}</Show>
                 <Show when={props.canSignIn || post.can.report}>{item(t('ui.post.report'), () => void report())}</Show>
                 <Show when={post.can.delete}>{item(t('ui.delete.action'), () => void remove(), true)}</Show>

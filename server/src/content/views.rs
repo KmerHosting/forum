@@ -775,7 +775,8 @@ pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
                 header.kf-topic-head {
                     h1 lang=(summary.language) dir="auto" { (summary.title) (ui.pinned_and_locked(summary)) }
                     div.kf-topic-head__meta {
-                        (ui.topic_state(summary))
+                        // A solved topic says it just under, with the link to the answer.
+                        @if !summary.solved { (ui.topic_state(summary)) }
                         span { (ui.kind(&summary.kind)) }
                         a href=(ui.href(&format!("/c/{}", summary.category.slug))) { (summary.category.name) }
                         @if summary.language != context.locale { span lang=(summary.language) { (language_name(&summary.language)) } }
@@ -793,7 +794,7 @@ pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
                 }
                 @if let Some(first) = first { (post(state, context, summary, first)) }
                 section.kf-replies aria-labelledby="kf-replies" {
-                    h2 #kf-replies { (ui.with("ui.topic.replies", &[("count", &summary.reply_count.to_string())])) }
+                    h2 #kf-replies data-count=(summary.reply_count) { (ui.with("ui.topic.replies", &[("count", &summary.reply_count.to_string())])) }
                     div data-replies { @for reply in replies { (post(state, context, summary, reply)) } }
                     @if replies.is_empty() && first_page { p.kf-quiet data-no-replies { (ui.t("ui.topic.no_replies")) } }
                     (ui.pagination(&topic.page, page_link))

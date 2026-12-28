@@ -26,8 +26,8 @@
   }
 }
 
+.kf-header .kf-brand { grid-area: brand; }
 .kf-brand {
-  grid-area: brand;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -225,6 +225,6 @@
 
   &:hover { background: var(--cds-layer-hover-01); }
   &[aria-current] { font-weight: 600; }
-  > span:nth-child(2) { flex: 1; min-inline-size: 0; text-align: start; }
+  > span:nth-child(2) { flex: 1; min-inline-size: 0; text-align: match-parent; }
   svg { flex: none; color: var(--cds-link-primary); }
 }

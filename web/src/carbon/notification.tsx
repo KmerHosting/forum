@@ -1,6 +1,6 @@
+import { t as tr } from '@/lib/i18n';
 import { createSignal, onCleanup, onMount, Show, type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
-import { ButtonBaseLike } from './internal';
 import type { CarbonIcon } from './icon';
 import { CheckmarkFilled, Close, ErrorFilled, InformationFilled, InformationSquareFilled, WarningAltFilled, WarningFilled } from './icons';
 import { cx } from './util';
@@ -72,8 +72,8 @@ export function InlineNotification(props: BaseProps) {
           <button
             type="button"
             class="cds--inline-notification__close-button"
-            aria-label={props['aria-label'] ?? 'close notification'}
-            title={props['aria-label'] ?? 'close notification'}
+            aria-label={props['aria-label'] ?? tr('carbon.close')}
+            title={props['aria-label'] ?? tr('carbon.close')}
             onClick={(event) => {
               props.onCloseButtonClick?.(event);
               close(event);
@@ -120,8 +120,8 @@ export function ToastNotification(props: BaseProps & { caption?: JSX.Element; ti
           <button
             type="button"
             class="cds--toast-notification__close-button"
-            aria-label={props['aria-label'] ?? 'close notification'}
-            title={props['aria-label'] ?? 'close notification'}
+            aria-label={props['aria-label'] ?? tr('carbon.close')}
+            title={props['aria-label'] ?? tr('carbon.close')}
             onClick={(event) => {
               props.onCloseButtonClick?.(event);
               close(event);
@@ -130,64 +130,6 @@ export function ToastNotification(props: BaseProps & { caption?: JSX.Element; ti
             <Close class="cds--toast-notification__close-icon" />
           </button>
         </Show>
-      </div>
-    </Show>
-  );
-}
-
-export function ActionableNotification(
-  props: BaseProps & { actionButtonLabel?: string; onActionButtonClick?: (event: MouseEvent) => void; inline?: boolean; hasFocus?: boolean; closeOnEscape?: boolean },
-) {
-  const { open, close } = useClosable(props);
-  const kind = () => props.kind ?? 'error';
-  return (
-    <Show when={open()}>
-      <div
-        role={props.role ?? 'alertdialog'}
-        class={cx(props.class, 'cds--actionable-notification', `cds--actionable-notification--${kind()}`, {
-          'cds--actionable-notification--toast': !props.inline,
-          'cds--actionable-notification--low-contrast': props.lowContrast,
-          'cds--actionable-notification--hide-close-button': props.hideCloseButton,
-        })}
-        onKeyDown={(event) => {
-          if (props.closeOnEscape !== false && event.key === 'Escape') close(event);
-        }}
-      >
-        <div class="cds--actionable-notification__details">
-          <NotificationIcon kind={kind()} class="cds--inline-notification__icon" />
-          <div class="cds--actionable-notification__text-wrapper">
-            <div class="cds--actionable-notification__content">
-              <Show when={props.title}>
-                <div class="cds--actionable-notification__title">{props.title}</div>
-              </Show>
-              <Show when={props.subtitle}>
-                <div class="cds--actionable-notification__subtitle">{props.subtitle}</div>
-              </Show>
-              {props.children}
-            </div>
-          </div>
-        </div>
-        <div class="cds--actionable-notification__button-wrapper">
-          <Show when={props.actionButtonLabel}>
-            <ButtonBaseLike kind={props.inline ? 'ghost' : 'tertiary'} size="sm" class="cds--actionable-notification__action-button" onClick={(event) => props.onActionButtonClick?.(event)}>
-              {props.actionButtonLabel}
-            </ButtonBaseLike>
-          </Show>
-          <Show when={!props.hideCloseButton}>
-            <button
-              type="button"
-              class="cds--actionable-notification__close-button"
-              aria-label={props['aria-label'] ?? 'close notification'}
-              title={props['aria-label'] ?? 'close notification'}
-              onClick={(event) => {
-                props.onCloseButtonClick?.(event);
-                close(event);
-              }}
-            >
-              <Close class="cds--actionable-notification__close-icon" />
-            </button>
-          </Show>
-        </div>
       </div>
     </Show>
   );

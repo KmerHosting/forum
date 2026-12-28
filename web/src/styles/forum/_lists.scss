@@ -1,6 +1,6 @@
 @use 'vars' as *;
 
-.kf-list { display: grid; gap: 0.75rem; min-inline-size: 0; }
+.kf-list { display: grid; gap: 0.75rem; min-inline-size: 0; > * { min-inline-size: 0; } }
 
 .kf-toolbar {
   display: flex;
@@ -23,8 +23,9 @@
   @include from($tablet) { display: flex; inline-size: auto; .kf-filter, .kf-field { inline-size: 9rem; } }
 
   :is(.kf-filter label, .cds--label) { display: block; margin-block-end: 0.25rem; color: var(--cds-text-secondary); font-size: 0.75rem; line-height: 1.4; }
-  :is(.kf-select, .cds--select-input) { block-size: 2.5rem; max-inline-size: none; font-size: 0.875rem; @include from($tablet) { block-size: 2rem; font-size: 0.8125rem; } }
+  :is(.kf-select, .cds--select-input) { block-size: 2.5rem; max-inline-size: none; padding-inline: 0.75rem 1.75rem; font-size: 0.875rem; @include from($tablet) { block-size: 2rem; font-size: 0.8125rem; } }
   .cds--select, .cds--form-item { inline-size: 100%; }
+  .cds--select__arrow { inset-inline-end: 0.5rem; }
 }
 .kf-main .kf-filtered { color: var(--cds-text-secondary); font-size: 0.875rem; font-weight: 400; }
 
@@ -50,6 +51,8 @@
 .kf-main .kf-row__title {
   font-size: 0.9375rem;
   line-height: 1.4;
+  // A title in another writing direction still starts where the page's lines do.
+  text-align: match-parent;
   overflow-wrap: anywhere;
 
   a {
@@ -69,6 +72,7 @@
   overflow: hidden;
   color: var(--cds-text-secondary);
   font-size: 0.8125rem;
+  text-align: match-parent;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;

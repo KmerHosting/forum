@@ -88,9 +88,9 @@
 .kf-form { display: grid; gap: 1.25rem; min-inline-size: 0; }
 .kf-form--inline { gap: 0.75rem; }
 .kf-form__pair { display: grid; gap: 1.25rem; @include from($tablet) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kf-form :is(.cds--form-item, .cds--select, .cds--text-input-wrapper) { inline-size: 100%; }
+.kf-form :is(.cds--form-item, .cds--select, .cds--text-input-wrapper, .cds--text-area__wrapper, .cds--text-area) { inline-size: 100%; }
 .kf-similar { display: grid; gap: 0.5rem; ul { @include plain-list; display: grid; gap: 0.375rem; } li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; } .kf-dot { color: var(--cds-text-secondary); font-size: 0.75rem; } }
-.kf-tag-input { position: relative; min-inline-size: 0; .kf-suggestions { inset-block-start: auto; } }
+.kf-tag-input { position: relative; min-inline-size: 0; > .cds--label { display: block; } .kf-suggestions { inset-block-start: auto; } }
 .kf-tag-input__chosen { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-block-end: 0.375rem; }
 .kf-draft { color: var(--cds-text-secondary); font-size: 0.75rem; }
 .kf-captcha { min-block-size: 5.5rem; max-inline-size: 22rem; }

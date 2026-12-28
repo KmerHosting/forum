@@ -28,6 +28,11 @@ export function insertReply(html: string): HTMLElement | null {
   const post = template.content.querySelector<HTMLElement>('.kf-post')
   if (!post) return null
   document.querySelector('[data-no-replies]')?.remove()
+  const title = document.querySelector<HTMLElement>('[data-count]')
+  if (title && !post.classList.contains('kf-post--off')) {
+    title.dataset.count = String(Number(title.dataset.count) + 1)
+    title.textContent = t('ui.topic.replies', { count: title.dataset.count })
+  }
   list.append(post)
   void mountIslands(post)
   return post

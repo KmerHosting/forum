@@ -69,13 +69,13 @@ export function startNotifications() {
   })
 }
 
-/** The newest ones, or those before the last one shown. Answers whether there may be more. */
-export async function loadNotifications(more = false): Promise<boolean> {
+/** The newest ones, or those before the last one shown. Answers how many came. */
+export async function loadNotifications(more = false): Promise<number> {
   const before = more ? items()?.at(-1)?.id : undefined
   const page = await api<{ items: Notification[]; unread: number }>('GET', `/notifications${before ? `?before=${before}` : ''}`)
   setItems((all) => (before && all ? [...all, ...page.items.filter((item) => !all.some((known) => known.id === item.id))] : page.items))
   setUnread(page.unread)
-  return page.items.length > 0
+  return page.items.length
 }
 
 /** Marks some as read, or all of them. */

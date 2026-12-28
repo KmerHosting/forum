@@ -187,17 +187,18 @@ export function MarkdownEditor(props: {
   }
 
   // Buttons and keys --------------------------------------------------------------------------
-  const tools: Array<{ label: string; key?: string; icon: CarbonIcon; run: () => void }> = [
+  const tools: Array<{ label: string; key?: string; hint?: string; icon: CarbonIcon; run: () => void }> = [
     { label: t('ui.editor.bold'), key: 'b', icon: TextBold, run: () => apply(wrap(state(), '**', t('ui.editor.text'))) },
     { label: t('ui.editor.italic'), key: 'i', icon: TextItalic, run: () => apply(wrap(state(), '*', t('ui.editor.text'))) },
     { label: t('ui.editor.link'), key: 'k', icon: Link, run: () => apply(link(state(), t('ui.editor.text'))) },
+    { label: t('ui.editor.image'), hint: mayUpload ? undefined : t('ui.editor.image_new_member'), icon: Image, run: () => (mayUpload ? file.click() : refuseImages()) },
     { label: t('ui.editor.list'), icon: ListBulleted, run: () => apply(prefixLines(state(), 'list')) },
     { label: t('ui.editor.ordered'), icon: ListNumbered, run: () => apply(prefixLines(state(), 'ordered')) },
     { label: t('ui.editor.quote'), icon: Quotes, run: () => apply(prefixLines(state(), 'quote')) },
     { label: t('ui.editor.code'), key: 'e', icon: Code, run: () => apply(wrap(state(), '`', t('ui.editor.code_text'))) },
   ]
   const apple = /Mac|iPhone|iPad/.test(navigator.platform)
-  const hint = (tool: { label: string; key?: string }) => (tool.key ? `${tool.label} (${apple ? 'Cmd' : 'Ctrl'}+${tool.key.toUpperCase()})` : tool.label)
+  const hint = (tool: { label: string; key?: string; hint?: string }) => tool.hint ?? (tool.key ? `${tool.label} (${apple ? 'Cmd' : 'Ctrl'}+${tool.key.toUpperCase()})` : tool.label)
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.isComposing) return
@@ -279,7 +280,6 @@ export function MarkdownEditor(props: {
                   <For each={CODE_LANGUAGES}>{(name) => <option value={name}>{name}</option>}</For>
                 </select>
               </span>
-              <button type="button" class="kf-tool" aria-label={t('ui.editor.image')} title={mayUpload ? t('ui.editor.image') : t('ui.editor.image_new_member')} disabled={props.disabled} onClick={() => (mayUpload ? file.click() : refuseImages())}><Image size={16} /></button>
               <button type="button" class="kf-tool kf-tool--split" aria-label={t('ui.editor.split')} title={t('ui.editor.split')} aria-pressed={split()} onClick={() => {
                 setSplit(!split())
                 try { localStorage.setItem(SPLIT_KEY, split() ? '1' : '0') } catch { /* storage blocked */ }

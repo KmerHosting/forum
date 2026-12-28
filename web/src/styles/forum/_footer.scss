@@ -8,6 +8,7 @@
 
   a { color: var(--cds-text-secondary); text-decoration: none; border-radius: 0.125rem; @include focus; &:hover { color: var(--cds-text-primary); text-decoration: underline; text-underline-offset: 0.15em; } }
   ul { @include plain-list; display: grid; gap: 0.625rem; }
+  p { font-size: inherit; line-height: 1.5; }
 }
 .kf-footer__inner {
   display: grid;
@@ -16,10 +17,11 @@
   margin-inline: auto;
   @include from($desktop) { grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; }
 }
-.kf-footer__brand { display: grid; align-content: start; justify-items: start; gap: 0.75rem; .kf-brand { min-block-size: 0; } p { max-inline-size: 20rem; line-height: 1.5; } }
+.kf-footer__brand { display: grid; align-content: start; justify-items: start; gap: 0.75rem; .kf-brand { min-block-size: 0; } p { max-inline-size: 20rem; } }
 .kf-footer__groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; @include from($tablet) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .kf-footer__title { margin-block-end: 0.75rem; color: var(--cds-text-primary); font-weight: 600; }
 .kf-footer__languages {
+  max-inline-size: 100%;
   summary { cursor: pointer; @include focus; }
   ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem 1.5rem; margin-block-start: 0.75rem; }
 }

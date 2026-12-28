@@ -2,7 +2,7 @@
 
 .kf-layout--topic .kf-content { gap: 1rem; }
 
-.kf-topic-head { display: grid; gap: 0.625rem; }
+.kf-topic-head { display: grid; gap: 0.625rem; h1 { text-align: match-parent; } }
 .kf-topic-head__meta {
   display: flex;
   flex-wrap: wrap;
@@ -38,6 +38,8 @@
   padding-inline: var(--kf-gutter);
   background: color-mix(in srgb, var(--cds-support-success) 7%, var(--cds-background));
   @include from($tablet) { margin-inline: -1rem; padding-inline: 1rem; border-radius: var(--kh-radius-lg); }
+
+  .kf-code { background: var(--cds-background); }
 }
 .kf-post--off > .kf-prose { opacity: 0.75; }
 .kf-post--new, .kf-post:target { animation: kf-arrive 2s ease-out; }
@@ -73,7 +75,7 @@
   transform: translate(-50%, 0.5rem);
 }
 
-.kf-related { @include plain-list; display: grid; gap: 0.75rem; li { display: grid; gap: 0.125rem; } li > a { color: var(--cds-text-primary); text-decoration: none; overflow-wrap: anywhere; @include focus; &:hover { color: var(--cds-link-primary); } } }
+.kf-related { @include plain-list; display: grid; gap: 0.75rem; li { display: grid; gap: 0.125rem; } li > a { text-align: match-parent; color: var(--cds-text-primary); text-decoration: none; overflow-wrap: anywhere; @include focus; &:hover { color: var(--cds-link-primary); } } }
 
 .kf-diff { overflow-x: auto; margin-block-start: 0.75rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.6; }
 .kf-diff__line { min-block-size: 1.6em; padding-inline: 0.75rem; border-inline-start: 3px solid transparent; white-space: pre-wrap; overflow-wrap: anywhere; ins, del { text-decoration: none; border-radius: 0.1875rem; } }

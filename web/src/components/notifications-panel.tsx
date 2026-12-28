@@ -9,16 +9,18 @@ import { failureText, notifyFailure } from '@/components/toasts'
 import { t } from '@/lib/i18n'
 import { href, viewer } from '@/lib/viewer'
 
+const SHORT_PAGE = 10
+
 export default function NotificationsPanel() {
   const [failure, setFailure] = createSignal('')
   const [busy, setBusy] = createSignal(false)
-  const [more, setMore] = createSignal(true)
+  const [more, setMore] = createSignal(false)
   const load = async (next: boolean) => {
     setBusy(true)
     setFailure('')
     try {
-      const found = await loadNotifications(next)
-      if (next || !found) setMore(found)
+      // A short page is the last one.
+      setMore((await loadNotifications(next)) >= SHORT_PAGE)
     } catch (error) {
       setFailure(failureText(error))
     } finally {

@@ -10,12 +10,11 @@ export type Notice = { kind: 'success' | 'info' | 'warning' | 'error'; title: st
 
 const [notices, setNotices] = createSignal<Array<Notice & { id: number }>>([])
 let sequence = 0
-let started = false
+let host: HTMLDivElement | undefined
 
 function start() {
-  if (started) return
-  started = true
-  const host = document.createElement('div')
+  if (host) return document.body.append(host)
+  host = document.createElement('div')
   host.className = 'kf-toasts'
   host.setAttribute('aria-live', 'polite')
   document.body.append(host)
