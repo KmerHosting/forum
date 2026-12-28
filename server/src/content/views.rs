@@ -153,7 +153,7 @@ impl Ui<'_> {
             "moderator" => self.t("ui.moderator"),
             _ => return html! {},
         };
-        html! { span.kf-staff { (icon("CheckmarkFilled", 14)) (label) } }
+        html! { span.kf-team { (icon("CheckmarkFilled", 14)) (label) } }
     }
 
     /// A state is a dot and a text.
