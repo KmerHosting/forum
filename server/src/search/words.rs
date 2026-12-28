@@ -157,7 +157,7 @@ pub async fn loose(
 }
 
 /// Topics whose meaning is closest. Compares with every embedding: 384 numbers per topic take
-/// about a millisecond per thousand topics, so an index (hnsw, vector_cosine_ops) becomes useful
+/// a few milliseconds per thousand topics, so an index (hnsw, vector_cosine_ops) becomes useful
 /// around 50,000 topics.
 pub async fn nearest(tx: &mut Tx, vector: Vector, scope: &Scope) -> Result<Vec<Hit>, ApiError> {
     let rows: Vec<(i64, f64)> = sqlx::query_as(concat!(
