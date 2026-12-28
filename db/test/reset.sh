@@ -12,5 +12,6 @@ sql -c "create schema if not exists auth; create schema if not exists extensions
 sql -f "$here/test/stub.sql"
 # Twice: every file must be safe to run again.
 for pass in 1 2; do for f in "$here"/0[0-9][0-9]_*.sql; do sql -f "$f" >/dev/null || { echo "failed: $f (pass $pass)" >&2; exit 1; }; done; done
-psql -qX -U supabase_admin -d postgres -c "do \$\$ begin if exists (select 1 from pg_roles where rolname='forum_app') then alter role forum_app with login password 'forum_app'; end if; end \$\$"
+sql -f "$here/test/dev.sql"
+psql -qX -U supabase_admin -d postgres -c "do \$\$ begin if exists (select 1 from pg_roles where rolname='forum_app') then alter role forum_app with login password 'forum_app' connection limit 100; end if; end \$\$"
 echo "ready: postgres://forum_app:forum_app@$PGHOST:$PGPORT/$db"

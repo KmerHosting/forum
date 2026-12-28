@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Please complete the security check before you post.",
+  "error.captcha_failed": "The security check did not pass. Please try it again.",
+  "error.private_data": "Your text seems to contain private data, such as a password, a key, an email address or a card number. Remove it before you post.",
+  "error.word_blocked": "Your text contains something that is not allowed here. Please read the community rules.",
+  "error.too_many_links": "Your text has too many links. The most you can add now is {max}.",
+  "error.duplicate": "You already posted this text.",
+  "error.address_blocked": "Posting from your network is not possible. Contact support if you think this is a mistake."
+}
