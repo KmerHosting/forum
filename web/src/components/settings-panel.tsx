@@ -5,6 +5,7 @@ import { Button } from '@/carbon/button'
 import { Checkbox, TextArea } from '@/carbon/form'
 import { InlineLoading } from '@/carbon/layout'
 import { Avatar } from '@/components/avatar'
+import { FailureBox } from '@/components/empty-box'
 import { languageOptions } from '@/components/options'
 import { SelectField } from '@/components/select-field'
 import { SignInNote } from '@/components/sign-in-note'
@@ -129,10 +130,10 @@ function SettingsForm(props: { settings: Settings }) {
 }
 
 export default function SettingsPanel() {
-  const [settings] = createResource(() => Boolean(viewer.member), () => api<Settings>('GET', '/me/settings'))
+  const [settings, { refetch }] = createResource(() => Boolean(viewer.member), () => api<Settings>('GET', '/me/settings'))
   return (
     <Show when={viewer.member} fallback={<SignInNote refusal={viewer.signedIn ? 'handle_required' : 'sign_in_required'} />}>
-      <Show when={!settings.error} fallback={<p class="kf-quiet" role="alert">{failureText(settings.error)}</p>}>
+      <Show when={!settings.error} fallback={<FailureBox text={failureText(settings.error)} onRetry={() => void refetch()} />}>
         <Show when={settings()} fallback={<InlineLoading description={t('ui.loading')} />}><SettingsForm settings={settings()!} /></Show>
       </Show>
     </Show>

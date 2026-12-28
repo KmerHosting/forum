@@ -290,7 +290,7 @@ impl Ui<'_> {
     fn empty(&self, name: &str, title: &str, text: &str, action: Html) -> Html {
         html! {
             div.kf-empty {
-                (icon(name, 32))
+                span.kf-notice__icon { (icon(name, 24)) }
                 h2 { (title) }
                 p { (text) }
                 (action)
@@ -852,15 +852,16 @@ fn reply_area(ui: &Ui<'_>, topic: &Topic) -> Html {
             @if topic.can.reply {
                 (island("ReplyComposer", &json!({ "topicId": topic.summary.id, "can": topic.can }), html! {}))
             } @else if ui.context.session.is_none() {
-                p.kf-quiet { (ui.t("ui.reply.sign_in")) }
-                p { a.kf-button href=(ui.sign_in()) { (ui.t("shell.sign_in")) } }
+                div.kf-result {
+                    p { (ui.t("ui.reply.sign_in")) }
+                    a.kf-button href=(ui.sign_in()) { (ui.t("shell.sign_in")) }
+                }
             } @else {
-                p.kf-quiet { (text) }
-                @match refusal {
-                    "handle_required" | "rules_not_accepted" => {
-                        p { a.kf-button href=(address(&ui.href("/welcome"), &[("return_to", Some(&ui.topic_href(&topic.summary)))])) { (ui.t("ui.reply.finish_profile")) } }
+                div.kf-result {
+                    p { (text) }
+                    @if matches!(refusal, "handle_required" | "rules_not_accepted") {
+                        a.kf-button href=(address(&ui.href("/welcome"), &[("return_to", Some(&ui.topic_href(&topic.summary)))])) { (ui.t("ui.reply.finish_profile")) }
                     }
-                    _ => {}
                 }
             }
         }

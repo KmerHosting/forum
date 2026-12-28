@@ -1,7 +1,9 @@
 // The page "Bookmarks". The server gives the first page of topics with the page itself.
 import { createSignal, For, onMount, Show } from 'solid-js'
 import { Button } from '@/carbon/button'
+import { Bookmark } from '@/carbon/icons'
 import { InlineLoading } from '@/carbon/layout'
+import { EmptyBox, FailureBox } from '@/components/empty-box'
 import { SignInNote } from '@/components/sign-in-note'
 import { failureText, notify, notifyFailure } from '@/components/toasts'
 import { TopicRow } from '@/components/topic-row'
@@ -40,9 +42,9 @@ export default function Bookmarks(props: { topics?: TopicSummary[]; page?: Pagin
   onMount(() => { if (viewer.member && !topics()) void load(1) })
   return (
     <Show when={viewer.member} fallback={<SignInNote refusal={viewer.signedIn ? 'handle_required' : 'sign_in_required'} />}>
-      <Show when={failure()}><p class="kf-quiet" role="alert">{failure()}</p></Show>
+      <Show when={failure()}><Show when={topics()} fallback={<FailureBox text={failure()} onRetry={() => void load(1)} />}><p class="kf-quiet" role="alert">{failure()}</p></Show></Show>
       <Show when={topics()} fallback={<Show when={busy()}><InlineLoading description={t('ui.loading')} /></Show>}>
-        <Show when={topics()!.length} fallback={<div class="kf-empty"><h2>{t('ui.bookmark.empty_title')}</h2><p>{t('ui.bookmark.empty_text')}</p></div>}>
+        <Show when={topics()!.length} fallback={<EmptyBox icon={Bookmark} title={t('ui.bookmark.empty_title')} text={t('ui.bookmark.empty_text')} />}>
           <ul class="kf-rows">
             <For each={topics()}>{(topic) => <TopicRow topic={topic} actions={<Button kind="ghost" size="sm" onClick={() => void remove(topic)}>{t('ui.remove')}</Button>} />}</For>
           </ul>

@@ -102,8 +102,10 @@ export default function NewTopic(props: { categories: Category[] }) {
       when={!held()}
       fallback={
         <div class="kf-result" role="status">
-          <p class="kf-dot kf-dot--warning">{t('ui.held.title')}</p>
-          <p>{t('ui.held.topic')}</p>
+          <div>
+            <p class="kf-dot kf-dot--warning">{t('ui.held.title')}</p>
+            <p>{t('ui.held.topic')}</p>
+          </div>
           <div class="kf-actions">
             <a class="kf-button" href={held()!.url}>{t('ui.held.open')}</a>
             <a class="kf-button kf-button--quiet" href={href('/')}>{t('shell.home')}</a>

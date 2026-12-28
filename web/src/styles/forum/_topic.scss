@@ -60,7 +60,7 @@
 
 .kf-reply { display: grid; gap: 0.75rem; justify-items: start; margin-block-start: 1.5rem; > * { max-inline-size: 100%; } }
 .kf-composer { display: grid; gap: 0.75rem; inline-size: 100%; }
-.kf-reply:has(.kf-composer) { justify-items: stretch; }
+.kf-reply:has(.kf-composer, .kf-result) { justify-items: stretch; }
 .kf-composer__target { display: flex; align-items: center; gap: 0.25rem; }
 .kf-quote-button {
   position: absolute;

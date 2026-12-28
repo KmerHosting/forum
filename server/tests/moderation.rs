@@ -146,6 +146,10 @@ async fn the_pages_do_not_exist_for_others() {
     assert_eq!(status, StatusCode::OK);
     assert!(!html.contains("StaffArea"));
     assert!(html.contains("https://dash.kmerhosting.com/?view=account-security"));
+    assert!(html.contains("kf-notice") && html.contains("/auth/start?return_to=%2Fstaff"));
+    // A page that does not exist: the same block, with two ways out.
+    let (_, html) = page(VISITOR, "/staff").await;
+    assert!(html.contains("kf-notice") && html.contains("href=\"/search\""));
 }
 
 #[tokio::test]

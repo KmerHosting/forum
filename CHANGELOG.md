@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2026-12-28)
+
+### Bug Fixes
+
+* one clear, centred layout for the pages that only show a message: staff area without two-factor
+  sign-in, page not found, sign-in problems, email summaries
+* the same look for empty lists, for lists that could not be read (with "Try again") and for the
+  place of the reply form
+
 ## 1.0.0 (2026-12-28)
 
 The community forum, rebuilt. It follows 0.2.0, the last version of the previous application, and

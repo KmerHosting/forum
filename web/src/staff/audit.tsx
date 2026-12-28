@@ -1,6 +1,7 @@
 // The audit log: who did what, when, why, and what changed.
 import { createSignal, For, Show } from 'solid-js'
 import { Button, Form, TextInput } from '@/carbon'
+import { Search as SearchIcon } from '@/carbon/icons'
 import { api } from '@/lib/api'
 import { t, tOr } from '@/lib/i18n'
 import { href } from '@/lib/viewer'
@@ -58,7 +59,7 @@ export default function Audit() {
       <Failure text={error()} />
       <Loaded load={load}>
         {(data) => (
-          <Show when={data.length} fallback={<Empty title={t('admin.audit.none')} />}>
+          <Show when={data.length} fallback={<Empty icon={SearchIcon} title={t('admin.audit.none')} />}>
             <ol class="kf-staff-rows">
               <For each={data}>
                 {(line) => (

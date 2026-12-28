@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::app::{Shared, fail};
 use crate::context::{Context, Role};
 use crate::error::ApiError;
-use crate::page::{self, Page};
+use crate::page::{self, Notice, Page};
 
 /// (section, lowest role)
 const SECTIONS: [(&str, Role); 9] = [
@@ -52,23 +52,23 @@ fn show(state: &Shared, context: &Context, section: &'static str, role: Role) ->
         page::island(
             "StaffArea",
             &json!({ "section": section }),
-            html! { h1 { (title) } p { (t("moderation.needs_script")) } },
+            html! {
+                div.kf-loading aria-hidden="true" { span {} span {} span {} }
+                noscript { p.kf-quiet { (t("moderation.needs_script")) } }
+            },
         )
     } else {
-        html! {
-            section.kf-staff-gate {
-                h1 { (title) }
-                p { (t("moderation.mfa_text")) }
-                p { (t("moderation.mfa_again")) }
-                p {
-                    a.cds--btn.cds--btn--primary
-                        href=(format!("{}/?view=account-security", state.config.dash_origin)) { (t("moderation.mfa_open")) }
-                }
-                p {
-                    a.kf-link href="/auth/start?return_to=%2Fstaff" { (t("moderation.mfa_sign_in")) }
-                }
-            }
-        }
+        let text = format!("{} {}", t("moderation.mfa_text"), t("moderation.mfa_again"));
+        let security = format!("{}/?view=account-security", state.config.dash_origin);
+        page::notice(Notice {
+            icon: "Security",
+            title: &title,
+            text: Some(&text),
+            actions: html! {
+                (page::action(&security, &t("moderation.mfa_open")))
+                (page::quiet_action("/auth/start?return_to=%2Fstaff", &t("moderation.mfa_sign_in")))
+            },
+        })
     };
     let mut page = Page::new(title.clone(), String::new(), main);
     page.breadcrumbs = vec![(t("shell.home"), "/".into()), (title, "/staff".into())];

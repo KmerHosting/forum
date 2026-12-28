@@ -59,6 +59,13 @@
   &:hover { background: var(--cds-layer-hover-01); }
   &:active { background: var(--cds-layer-active-01); }
 }
+.kf-button--ghost {
+  background: transparent;
+  color: var(--cds-link-primary);
+
+  &:hover { background: var(--cds-layer-hover-01); }
+  &:active { background: var(--cds-layer-active-01); }
+}
 .kf-button--small { min-block-size: 2.25rem; padding-inline: 0.875rem; white-space: nowrap; }
 
 :is(.kf-main, .cds--modal-content) .cds--btn:not(.cds--btn--icon-only) {

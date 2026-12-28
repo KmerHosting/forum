@@ -21,7 +21,7 @@ use super::UNSUBSCRIBE_PATH;
 use crate::app::{AppState, Shared};
 use crate::context::{Context, localized};
 use crate::error::ApiError;
-use crate::page::{self, Page};
+use crate::page::{self, Notice, Page};
 use crate::safety::signed::{self, MailItem, MailOutcome, MailRequest};
 
 const AT: Time = time::macros::time!(07:30);
@@ -198,7 +198,7 @@ pub async fn unsubscribe_page(
         &t("auth.unsubscribe.question"),
         html! {
             form method="post" action=(format!("{}?token={}", context.href(UNSUBSCRIBE_PATH), form_urlencoded::byte_serialize(query.token.as_bytes()).collect::<String>())) {
-                button.cds--btn.cds--btn--primary type="submit" { (t("auth.unsubscribe.button")) }
+                button.kf-button type="submit" { (t("auth.unsubscribe.button")) }
             }
         },
     )
@@ -240,14 +240,15 @@ fn show(
     let mut page = Page::new(
         title.clone(),
         text,
-        html! {
-            section.kf-status {
-                h1 { (title) }
-                p { (text) }
+        page::notice(Notice {
+            icon: "Email",
+            title: &title,
+            text: Some(text),
+            actions: html! {
                 (action)
-                p { a.kf-link href=(context.href("/settings")) { (state.text(context, "auth.unsubscribe.settings")) } }
-            }
-        },
+                (page::quiet_action(&context.href("/settings"), &state.text(context, "auth.unsubscribe.settings")))
+            },
+        }),
     );
     page.status = status;
     let mut response = page::render(state, context, page);

@@ -178,22 +178,78 @@ body {
 
 .kf-quiet { color: var(--cds-text-secondary); }
 
-// Errors and pages with nothing to show.
-.kf-status,
-.kf-empty,
-.kf-result {
+// Pages, lists and forms that only say something. A page: one centred card (server/src/page.rs,
+// `notice`), without its outline on a phone. A list or a panel with nothing to show: the same, at the
+// width of the list. In place of a form: a short band with the next step.
+.kf-status { display: grid; place-items: center; min-block-size: min(60dvh, 36rem); padding-block: 1rem; }
+
+.kf-notice,
+.kf-empty {
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
-  padding: 3rem 1rem;
+  inline-size: 100%;
   text-align: center;
 
-  p { max-inline-size: 34rem; color: var(--cds-text-secondary); }
-  > svg { color: var(--cds-icon-secondary); }
+  p { max-inline-size: 28rem; margin-block-start: 0.5rem; color: var(--cds-text-secondary); font-size: 0.875rem; line-height: 1.5; text-wrap: balance; }
 }
-.kf-status { min-block-size: 40dvh; align-content: center; h1 { max-inline-size: 34rem; } }
-.kf-main .kf-empty h2 { font-size: 1rem; }
-.kf-result { justify-items: start; padding: 1rem 0; text-align: start; .kf-dot { color: var(--cds-text-primary); font-weight: 600; } }
+
+.kf-notice {
+  max-inline-size: 28rem;
+  padding-block: 1.5rem;
+
+  h1 { font-size: 1.25rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+
+  @include from($tablet) { padding: 2.5rem 2rem 2rem; border: 1px solid var(--cds-border-subtle-00); border-radius: 1rem; }
+}
+
+.kf-notice__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-block-end: 1.25rem;
+  border-radius: 50%;
+  background: var(--cds-highlight);
+  color: var(--cds-link-primary);
+}
+
+:root[data-carbon-theme='g100'] .kf-notice__icon { background: var(--cds-layer-01); }
+
+.kf-notice__actions {
+  display: grid;
+  gap: 0.25rem;
+  inline-size: 100%;
+  margin-block-start: 1.75rem;
+
+  form { display: grid; }
+  .kf-button { min-block-size: 2.5rem; text-align: center; }
+}
+
+.kf-empty {
+  padding: 2.5rem 1rem;
+  border: 1px solid var(--cds-border-subtle-00);
+  border-radius: 1rem;
+
+  .kf-notice__icon { inline-size: 2.75rem; block-size: 2.75rem; margin-block-end: 1rem; background: var(--cds-layer-01); color: var(--cds-icon-secondary); }
+  > .kf-button { margin-block-start: 1.25rem; }
+}
+.kf-main .kf-empty h2 { margin: 0; font-size: 1rem; font-weight: 600; text-wrap: balance; }
+
+.kf-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--cds-border-subtle-00);
+  border-radius: 1rem;
+
+  > div:first-child { display: grid; gap: 0.25rem; }
+  > :first-child { flex: 1 1 16rem; }
+  p { color: var(--cds-text-secondary); }
+  .kf-dot { color: var(--cds-text-primary); font-weight: 600; }
+}
 
 // While a page made of one component loads.
 .kf-application { display: grid; gap: 1.5rem; max-inline-size: 48rem; }
