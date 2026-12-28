@@ -313,6 +313,8 @@ language sql stable security definer set search_path = '' as $$
       left join forum.posts o on o.id = n.post_id
       left join forum.members actor on actor.id = n.actor_id
       where n.member_id = m.id and n.read_at is null and (o.id is null or o.state = 'published')
+        -- Shadow banned since: only they and the staff see it.
+        and t.author_id <> all (forum.hidden_authors()) and coalesce(o.author_id, 0) <> all (forum.hidden_authors())
         and not (n.kind = any (p.muted_kinds))
         and n.created_at > coalesce(p.last_digest_at, now() - case p.digest when 'weekly' then interval '7 days' else interval '1 day' end)
       order by n.id desc limit 10

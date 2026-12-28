@@ -16,10 +16,11 @@ language sql stable security definer set search_path = '' as $$
   where m.id = nullif(current_setting('forum.member_id', true), '')::bigint and m.state <> 'banned'
 $$;
 
--- Staff rights need the second step at sign-in; without it staff are plain members.
+-- Staff rights need the second step at sign-in, and end with a suspension; without them staff are
+-- plain members.
 create or replace function forum.my_role() returns text
 language sql stable security definer set search_path = '' as $$
-  select case when m.role = 'member' or current_setting('forum.aal2', true) = '1' then m.role else 'member' end
+  select case when m.state = 'active' and current_setting('forum.aal2', true) = '1' then m.role else 'member' end
   from forum.members m where m.id = forum.me()
 $$;
 

@@ -193,6 +193,11 @@ begin
     raise exception 'not_found' using errcode = 'FR404';
   end if;
   v_own := v_post.author_id = v_me.id;
+  -- A moderator does not write in the name of an administrator.
+  if v_staff and not v_own and not forum.is_admin() and p_body_md is not null
+     and exists (select 1 from forum.members m where m.id = v_post.author_id and m.role = 'admin') then
+    raise exception 'not_allowed' using errcode = 'FR403';
+  end if;
   v_tags_only := p_tags is not null and p_title is null and p_language is null and p_body_md is null;
   if not v_staff then
     if not v_own and not (v_tags_only and v_post.position = 1 and v_me.trust_level >= 2) then
@@ -234,8 +239,8 @@ begin
   end if;
   if v_staff and not v_own then
     perform forum.staff_log(case when v_tags_only then 'topic.tags' else 'post.edit' end, 'post', p_post::text, '',
-      jsonb_strip_nulls(jsonb_build_object('title', case when v_title then v_topic.title end, 'tags', to_jsonb(v_old_tags))),
-      jsonb_strip_nulls(jsonb_build_object('title', case when v_title then p_title end, 'tags', to_jsonb(p_tags), 'text_changed', v_text)));
+      jsonb_strip_nulls(jsonb_build_object('title', case when v_title then v_topic.title end, 'language', case when v_language then v_topic.language end, 'tags', to_jsonb(v_old_tags))),
+      jsonb_strip_nulls(jsonb_build_object('title', case when v_title then p_title end, 'language', case when v_language then p_language end, 'tags', to_jsonb(p_tags), 'text_changed', v_text)));
   elsif v_own and not v_staff and cardinality(coalesce(p_hold, '{}')) > 0 then
     perform forum.hold_post(p_post, p_hold);
     perform forum.set_post_state(p_post, 'held');
