@@ -38,6 +38,16 @@ update forum.posts set body_md = 'Les serveurs redémarraient' where id = 201;
 select test.equal('read in the topic''s language', test.found_posts('fr', 'redémarrer serveur'), '201');
 update forum.topics set language = 'en' where id = 2;
 select test.equal('the language changed', test.found_posts('fr', 'redémarrer serveur'), '');
+-- Only what everybody can read, the title first.
+select test.topic(4, 'shade', 'vps'), test.topic(5, 'ben', 'vps', 'question', 'held'), test.reply(1, 2, 'ben'), test.reply(1, 3, 'shade'), test.reply(1, 4, 'ben', 'held');
+update forum.posts set body_md = 'About kubernetes' where id in (102, 103, 104, 401, 501);
+update forum.topics set title = 'A kubernetes question' where id in (3, 4, 5);
+set role forum_app;
+select test.act('shade');
+select test.equal('results', (select string_agg(post_id::text, ' ' order by rank desc) from forum.search_candidates('en', 'kubernetes', 10)), '301 102');
+select test.equal('at most', (select count(*) from forum.search_candidates('en', 'kubernetes', 1)), 1::bigint);
+select test.equal('nothing to look for', (select count(*) from forum.search_candidates('en', '...', 10)), 0::bigint);
+set role postgres;
 -- As long as a post may be, and as nested as someone may make it.
 select test.pass('long texts', length(forum.post_search('en', repeat('``` a ', 6600))) >= 0 and length(forum.post_search('zh-Hans', repeat('中文', 20000))) > 0 and length(forum.post_search('en', repeat('https://', 5000))) >= 0, '');
 rollback;

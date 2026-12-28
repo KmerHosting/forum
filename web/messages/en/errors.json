@@ -23,5 +23,6 @@
   "error.own_content": "You cannot do this on your own post.",
   "error.trust_too_low": "New members cannot do this yet.",
   "error.invalid": "Some of the information is not valid.",
-  "error.conflict": "This has changed in the meantime. Reload the page and try again."
+  "error.conflict": "This has changed in the meantime. Reload the page and try again.",
+  "error.too_many": "You have reached the limit. Remove some first."
 }

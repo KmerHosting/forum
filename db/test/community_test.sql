@@ -148,9 +148,4 @@ select test.equal('all that is earned', (select string_agg(b, ' ' order by b) fr
 insert into forum.sessions (token_hash, member_id, account_id, auth_session_id, csrf_token, expires_at)
 values ('\x01', test.id('anna'), gen_random_uuid(), gen_random_uuid(), 'x', now() + interval '1 hour'), ('\x02', test.id('anna'), gen_random_uuid(), gen_random_uuid(), 'x', now() - interval '1 hour');
 select test.equal('sessions that last', (select array_agg(s) from forum.server_live_sessions(array['\x01', '\x02', '\x03']::bytea[]) s), array['\x01']::bytea[]);
-delete from forum.notifications;
-insert into forum.notifications (member_id, kind, created_at, read_at) values
-  (test.id('anna'), 'staff', now() - interval '100 days', now() - interval '99 days'), (test.id('anna'), 'staff', now() - interval '100 days', null),
-  (test.id('anna'), 'staff', now() - interval '400 days', null), (test.id('anna'), 'staff', now() - interval '100 days', now());
-select test.equal('old notifications', forum.server_tidy_notifications(), 2);
 rollback;

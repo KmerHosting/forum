@@ -62,6 +62,35 @@ language sql stable set search_path = '' as $$
   from (select forum.search_words(left(p_query, 200)) as words) q
 $$;
 
+-- What everybody can read that matches, best first: p_limit posts at most, among the 2000 latest that
+-- match. A title or a tag counts for the topic's first post.
+--
+-- Search needs a function like this one: with row level security Postgres never uses an index for
+-- @@, % or <=>, because it cannot know that these operators keep the text they read to themselves.
+create or replace function forum.search_candidates(p_language text, p_query text, p_limit integer)
+returns table (topic_id bigint, post_id bigint, rank real)
+language plpgsql stable security definer set search_path = '' as $$
+#variable_conflict use_column
+declare
+  v_query tsquery := forum.search_query(p_language, p_query);
+  v_hidden bigint[] := forum.hidden_authors();
+begin
+  if numnode(v_query) = 0 then return; end if;
+  return query
+  with titles as (
+    select t.id, t.first_post_id, ts_rank(t.search, v_query) as rank from forum.topics t
+    where t.search @@ v_query and t.state = 'published' and t.first_post_id is not null and t.author_id <> all (v_hidden) order by t.id desc limit 2000
+  ), latest as materialized (
+    select p.id from forum.posts p where p.search @@ v_query and p.state = 'published' and p.author_id <> all (v_hidden) order by p.id desc limit 2000
+  ), texts as (
+    select p.topic_id, p.id, ts_rank(p.search, v_query) as rank from latest l join forum.posts p on p.id = l.id
+    join forum.topics t on t.id = p.topic_id and t.state = 'published' and t.author_id <> all (v_hidden)
+  )
+  select h.topic_id, h.post_id, sum(h.rank)::real as rank
+  from (select x.id as topic_id, x.first_post_id as post_id, x.rank from titles x union all select y.topic_id, y.id, y.rank from texts y) h
+  group by h.topic_id, h.post_id order by sum(h.rank) desc, h.post_id desc limit least(greatest(p_limit, 1), 1000);
+end $$;
+
 create or replace function forum.tag_text(p_topic bigint) returns text
 language sql stable security definer set search_path = '' as $$
   select coalesce(string_agg(g.slug, ' ' order by g.slug), '') from forum.topic_tags x join forum.tags g on g.id = x.tag_id where x.topic_id = p_topic
@@ -697,7 +726,7 @@ end $$;
 create or replace trigger drafts_bounded after insert on forum.drafts for each row execute function forum.drafts_bounded();
 
 revoke all on all functions in schema forum from public;
--- text_config, search_words and search_query are for the search; the rest does the server's own work.
-grant execute on function forum.text_config(text), forum.search_words(text), forum.search_query(text, text),
+-- The first ones are for the search; the rest does the server's own work.
+grant execute on function forum.text_config(text), forum.search_words(text), forum.search_query(text, text), forum.search_candidates(text, text, integer),
   forum.server_refresh_trust(bigint), forum.server_refresh_trust_levels(), forum.server_expire_sanctions(),
   forum.recount() to forum_app;

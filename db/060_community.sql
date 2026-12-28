@@ -5,7 +5,6 @@ set lock_timeout = '2s';
 -- A post tells a member once, whatever the number of reasons.
 create unique index if not exists notifications_post_once_key on forum.notifications (member_id, post_id)
   where kind in ('reply', 'quote', 'mention', 'new_topic');
-create index if not exists notifications_created_idx on forum.notifications (created_at);
 create index if not exists posts_well_liked_idx on forum.posts (author_id) where score >= 10;
 
 -- Staff ------------------------------------------------------------------------------------------
@@ -360,8 +359,9 @@ begin
     jsonb_build_object('status', v_topic.idea_status), jsonb_build_object('status', p_status));
   if v_topic.state <> 'published' or forum.is_shadow_banned(v_topic.author_id) then return '{}'; end if;
   with written as (
-    insert into forum.notifications (member_id, kind, actor_id, topic_id, data)
-    select f.member_id, 'idea_status', forum.me(), p_topic, jsonb_strip_nulls(jsonb_build_object('status', p_status, 'note', v_note))
+    -- A decision of the team, not of one of its members.
+    insert into forum.notifications (member_id, kind, topic_id, data)
+    select f.member_id, 'idea_status', p_topic, jsonb_strip_nulls(jsonb_build_object('status', p_status, 'note', v_note))
     from forum.follows f where f.target_type = 'topic' and f.target_id = p_topic and f.member_id <> forum.me()
       and forum.wants_notification(f.member_id, 'idea_status')
     returning member_id
@@ -379,22 +379,8 @@ language sql stable security definer set search_path = '' as $$
   where s.token_hash = any (p_tokens) and s.expires_at > now()
 $$;
 
--- Notifications are kept 90 days once read, a year otherwise. Some at a time.
-create or replace function forum.server_tidy_notifications() returns integer
-language plpgsql security definer set search_path = '' as $$
-declare
-  v_gone integer;
-begin
-  delete from forum.notifications n where n.id in (
-    select o.id from forum.notifications o
-    where o.created_at < now() - interval '90 days' and (o.read_at < now() - interval '90 days' or o.created_at < now() - interval '1 year')
-    order by o.created_at limit 5000);
-  get diagnostics v_gone = row_count;
-  return v_gone;
-end $$;
-
 revoke all on all functions in schema forum from public;
 grant execute on function forum.staff_log(text, text, text, text, jsonb, jsonb), forum.notify_post(bigint),
   forum.set_vote(bigint, integer), forum.set_reaction(bigint, text, boolean), forum.set_solution(bigint, integer),
   forum.set_bookmark(bigint, boolean), forum.set_follow(text, text, boolean), forum.set_idea_status(bigint, text, text),
-  forum.server_live_sessions(bytea[]), forum.server_tidy_notifications() to forum_app;
+  forum.server_live_sessions(bytea[]) to forum_app;
