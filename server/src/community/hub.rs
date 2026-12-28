@@ -237,7 +237,10 @@ mod tests {
         let first = state.hub.open(&state, 1, vec![1], 0).unwrap();
         let second = state.hub.open(&state, 2, vec![2], 0).unwrap();
         state.hub.close_all();
-        assert_eq!(first.count().await + second.count().await, 0);
+        assert_eq!(
+            first.collect::<Vec<_>>().await.len() + second.collect::<Vec<_>>().await.len(),
+            0
+        );
         assert!(state.hub.open(&state, 1, vec![1], 0).is_err());
         assert_eq!(state.hub.tabs().count, 0);
     }
