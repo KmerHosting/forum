@@ -16,6 +16,7 @@ use crate::app::AppState;
 use crate::context::Context;
 
 /// Everything a page sends besides the shell.
+#[derive(Clone)]
 pub struct Page {
     /// Without the site name, which is added.
     pub title: String,

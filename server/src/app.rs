@@ -37,6 +37,7 @@ pub struct AppState {
     pub hub: community::Hub,
     pub limits: safety::Limits,
     pub sessions: auth::AccountChecks,
+    pub content: content::Engine,
     pub search: search::Engine,
 }
 
@@ -56,6 +57,7 @@ impl AppState {
             hub: community::Hub::default(),
             limits: safety::Limits::default(),
             sessions: auth::AccountChecks::default(),
+            content: content::Engine::new(&config),
             search: search::Engine::load(&config),
             config,
         }))
