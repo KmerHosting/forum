@@ -1,5 +1,8 @@
 {
-  "carbon.clear_selected": "Clear selected item",
-  "carbon.scroll_left": "Scroll left",
-  "carbon.scroll_right": "Scroll right"
+  "carbon.clear_search": "Clear the search",
+  "carbon.close": "Close",
+  "carbon.dismiss": "Remove",
+  "carbon.loading": "Loading",
+  "carbon.off": "Off",
+  "carbon.on": "On"
 }

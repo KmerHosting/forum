@@ -1,0 +1,151 @@
+@use 'vars' as *;
+
+.kf-list { display: grid; gap: 0.75rem; min-inline-size: 0; > * { min-inline-size: 0; } }
+
+.kf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+
+  .kf-tabs { max-inline-size: 100%; }
+}
+
+// Filters: three small lists side by side, the labels for screen readers only on phones.
+.kf-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+  inline-size: 100%;
+  align-items: end;
+
+  @include from($tablet) { display: flex; inline-size: auto; .kf-filter, .kf-field { inline-size: 9rem; } }
+
+  :is(.kf-filter label, .cds--label) { display: block; margin-block-end: 0.25rem; color: var(--cds-text-secondary); font-size: 0.75rem; line-height: 1.4; }
+  :is(.kf-select, .cds--select-input) { block-size: 2.5rem; max-inline-size: none; padding-inline: 0.75rem 1.75rem; font-size: 0.875rem; @include from($tablet) { block-size: 2rem; font-size: 0.8125rem; } }
+  .cds--select, .cds--form-item { inline-size: 100%; }
+  .cds--select__arrow { inset-inline-end: 0.5rem; }
+}
+.kf-main .kf-filtered { color: var(--cds-text-secondary); font-size: 0.875rem; font-weight: 400; }
+
+// Topic lines. The whole line is the topic's link; the smaller links stay above it.
+.kf-rows { @include plain-list; display: grid; gap: 0.125rem; margin-inline: -0.75rem; }
+.kf-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--kh-radius);
+  transition: background-color var(--kh-fast) var(--kh-ease);
+
+  &:hover { background: var(--cds-layer-01); }
+  &:hover .kf-tag { background: var(--cds-layer-hover-01); }
+
+  @include from($tablet) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; }
+}
+.kf-row--plain { grid-template-columns: minmax(0, 1fr); }
+.kf-row__body { display: grid; gap: 0.25rem; min-inline-size: 0; }
+
+.kf-main .kf-row__title {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  // A title in another writing direction still starts where the page's lines do.
+  text-align: match-parent;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--cds-text-primary);
+    text-decoration: none;
+
+    &::after { content: ''; position: absolute; inset: 0; border-radius: var(--kh-radius); }
+    &:focus-visible { outline: none; }
+    &:focus-visible::after { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+    &:visited { color: var(--cds-text-primary); }
+  }
+}
+.kf-flag { display: inline-flex; margin-inline-start: 0.375rem; color: var(--cds-icon-secondary); vertical-align: -0.1875rem; }
+
+.kf-main .kf-row__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--cds-text-secondary);
+  font-size: 0.8125rem;
+  text-align: match-parent;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.kf-main .kf-row__excerpt--long { -webkit-line-clamp: 3; }
+mark { padding-inline: 0.125rem; border-radius: 0.1875rem; background: var(--cds-highlight); color: inherit; }
+
+.kf-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  color: var(--cds-text-secondary);
+  font-size: 0.75rem;
+
+  // Links above the line's own link, with room for a finger.
+  > a { position: relative; z-index: 1; padding-block: 0.125rem; color: inherit; text-decoration: none; overflow-wrap: anywhere; @include focus; &:hover { color: var(--cds-link-primary); } }
+}
+.kf-row__category { font-weight: 600; }
+
+.kf-stat { display: inline-flex; align-items: center; gap: 0.3125rem; font-variant-numeric: tabular-nums; white-space: nowrap; svg { color: var(--cds-icon-secondary); } }
+.kf-row__stats {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  display: flex;
+  gap: 1rem;
+  margin-block-start: 0.375rem;
+  color: var(--cds-text-secondary);
+  font-size: 0.75rem;
+  // The numbers are not links: a touch on them opens the topic.
+  pointer-events: none;
+  button { pointer-events: auto; }
+
+  @include from($tablet) { grid-column: 3; align-items: center; margin: 0; .kf-stat { min-inline-size: 3.25rem; } }
+}
+
+// Categories as flat cards: only the background changes on hover.
+.kf-cards { @include plain-list; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
+.kf-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+  transition: background-color var(--kh-fast) var(--kh-ease);
+
+  &:hover { background: var(--cds-layer-hover-01); }
+  > svg { margin-block-start: 0.0625rem; color: var(--cds-link-primary); }
+  p { color: var(--cds-text-secondary); font-size: 0.8125rem; }
+}
+.kf-card__title a {
+  color: var(--cds-text-primary);
+  text-decoration: none;
+  &::after { content: ''; position: absolute; inset: 0; border-radius: var(--kh-radius-lg); }
+  &:focus-visible { outline: none; }
+  &:focus-visible::after { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+}
+.kf-card .kf-card__meta { margin-block-start: 0.375rem; font-size: 0.75rem; }
+
+.kf-tag-list {
+  @include plain-list;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 0.25rem;
+  margin-block-start: 1.25rem;
+
+  a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-block-size: 2.5rem; padding: 0.375rem 0.75rem; border-radius: var(--kh-radius-sm); color: var(--cds-text-primary); text-decoration: none; @include focus(-2px); &:hover { background: var(--cds-layer-hover-01); } }
+  a > span:first-child { overflow-wrap: anywhere; }
+}
+
+.kf-search-page { display: grid; gap: 1.25rem; max-inline-size: 60rem; }
+.kf-search-form { display: grid; gap: 0.75rem; .kf-filters { @include from($tablet) { flex-wrap: wrap; } } }

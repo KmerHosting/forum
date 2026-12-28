@@ -13,6 +13,6 @@ export function flagCountry(emoji: string | undefined) {
 export function LanguageFlag(props: { emoji?: string }) {
   const country = () => flagCountry(props.emoji)
   return country()
-    ? <span class={`fi fis fi-${country()} site-header__language-flag`} aria-hidden="true" />
+    ? <span class={`kf-language-flag kf-language-flag--${country()}`} aria-hidden="true" />
     : <Translate size={20} aria-hidden="true" />
 }

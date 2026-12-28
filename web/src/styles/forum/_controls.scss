@@ -1,0 +1,358 @@
+@use 'vars' as *;
+
+.kf-icon { flex: none; }
+
+.kf-link {
+  padding: 0;
+  border: 0;
+  border-radius: 0.125rem;
+  background: none;
+  color: var(--cds-link-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  @include focus;
+
+  &:hover { color: var(--cds-link-primary-hover); text-decoration: underline; text-underline-offset: 0.15em; }
+}
+
+// Buttons: the ones the server writes and Carbon's own have one shape.
+@mixin button-shape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: 2.5rem;
+  padding: 0.375rem 1rem;
+  border-radius: var(--kh-radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+
+  @include from($tablet) { min-block-size: 2.25rem; }
+}
+
+.kf-button {
+  @include button-shape;
+  border: 1px solid transparent;
+  background: var(--cds-button-primary);
+  color: var(--cds-text-on-color);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color var(--kh-fast) var(--kh-ease);
+  @include focus;
+
+  &:hover { background: var(--cds-button-primary-hover); }
+  &:active { background: var(--cds-button-primary-active); }
+  &:disabled { background: var(--cds-button-disabled); color: var(--cds-text-on-color-disabled); cursor: not-allowed; }
+}
+.kf-button--quiet {
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+
+  &:hover { background: var(--cds-layer-hover-01); }
+  &:active { background: var(--cds-layer-active-01); }
+}
+.kf-button--small { min-block-size: 2.25rem; padding-inline: 0.875rem; white-space: nowrap; }
+
+:is(.kf-main, .cds--modal-content) .cds--btn:not(.cds--btn--icon-only) {
+  @include button-shape;
+
+  .cds--btn__icon { position: static; margin: 0; }
+}
+
+// Icon buttons and quiet actions under a post or over the editor.
+.kf-tool,
+.kf-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-block-size: 2.25rem;
+  min-inline-size: 2.25rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--kh-radius-sm);
+  background: transparent;
+  color: var(--cds-text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background-color var(--kh-fast) var(--kh-ease), color var(--kh-fast) var(--kh-ease);
+  @include focus(-2px);
+
+  &:hover:not(:disabled) { background: var(--cds-layer-hover-01); color: var(--cds-text-primary); }
+  &[aria-pressed='true'] { color: var(--cds-link-primary); }
+  &[aria-expanded='true'] { background: var(--cds-layer-01); }
+  &:disabled { color: var(--cds-text-disabled); cursor: not-allowed; }
+
+  @include from($tablet) { min-block-size: 2rem; min-inline-size: 2rem; }
+}
+.kf-action { padding-inline: 0.625rem; }
+
+.kf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+// A state is a dot and a text.
+.kf-dot {
+  --kf-tone: var(--cds-icon-secondary);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4375rem;
+
+  &::before { content: ''; flex: none; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--kf-tone); }
+}
+.kf-dot--success { --kf-tone: var(--cds-support-success); }
+.kf-dot--warning { --kf-tone: var(--cds-support-warning); }
+.kf-dot--error { --kf-tone: var(--cds-support-error); }
+.kf-dot--info { --kf-tone: var(--cds-link-primary); }
+
+.kf-team { display: inline-flex; align-items: baseline; gap: 0.25rem; > svg { align-self: center; } color: var(--cds-link-primary); font-weight: 600; }
+
+.kf-tags { @include plain-list; display: flex; flex-wrap: wrap; gap: 0.25rem 0.375rem; min-inline-size: 0; }
+.kf-tag {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--cds-layer-01);
+  color: var(--cds-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  @include focus(0);
+
+  &:hover { background: var(--cds-layer-hover-01); color: var(--cds-text-primary); }
+}
+
+.kf-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.kf-avatar--tiny { inline-size: 1.5rem; block-size: 1.5rem; font-size: 0.5625rem; }
+.kf-avatar--small { inline-size: 2rem; block-size: 2rem; }
+.kf-avatar--large { inline-size: 4.5rem; block-size: 4.5rem; font-size: 1.375rem; }
+@each $index, $tone in (0: blue, 1: green, 2: purple, 3: teal, 4: magenta, 5: cyan) {
+  .kf-avatar--#{$index} { background: var(--cds-tag-background-#{$tone}); color: var(--cds-tag-color-#{$tone}); }
+}
+
+// Line tabs and pills, as links.
+.kf-tabs {
+  display: flex;
+  gap: 1.25rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  a {
+    flex: none;
+    padding-block: 0.5rem;
+    border-block-end: 2px solid transparent;
+    color: var(--cds-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    @include focus(-2px);
+
+    &:hover { color: var(--cds-text-primary); }
+    &[aria-current] { border-color: var(--cds-border-interactive); color: var(--cds-text-primary); font-weight: 600; }
+  }
+}
+.kf-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding: 0.25rem 0.875rem;
+    border-radius: 999px;
+    color: var(--cds-text-secondary);
+    text-decoration: none;
+    @include focus;
+    @include from($tablet) { min-block-size: 2rem; }
+
+    &:hover { background: var(--cds-layer-hover-01); }
+    &[aria-current] { background: var(--cds-layer-01); color: var(--cds-text-primary); font-weight: 600; }
+  }
+}
+
+.kf-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-block-start: 1.5rem;
+
+  ol { @include plain-list; display: flex; align-items: center; gap: 0.125rem; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+    padding-inline: 0.625rem;
+    border-radius: var(--kh-radius-sm);
+    color: var(--cds-text-primary);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    @include focus(-2px);
+
+    &:hover { background: var(--cds-layer-hover-01); }
+    &[aria-current] { background: var(--cds-layer-01); color: var(--cds-link-primary); font-weight: 600; }
+  }
+  &:dir(rtl) svg { transform: scaleX(-1); }
+}
+.kf-pages__gap { color: var(--cds-text-secondary); }
+
+// Advice inside a page: no frame, a quiet icon at the start.
+.kf-note {
+  display: flex;
+  gap: 0.75rem;
+  color: var(--cds-text-secondary);
+
+  > svg { margin-block-start: 0.125rem; color: var(--cds-icon-secondary); }
+  > div { display: grid; gap: 0.25rem; max-inline-size: 44rem; justify-items: start; }
+}
+.kf-note__title { color: var(--cds-text-primary); font-weight: 600; }
+.kf-docs { display: flex; align-items: center; gap: 0.5rem; color: var(--cds-text-secondary); }
+
+.kf-warning {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--kh-radius-lg);
+  background: color-mix(in srgb, var(--cds-support-warning) 12%, var(--cds-layer-01));
+
+  ul { margin: 0; padding-inline-start: 1.25rem; list-style: disc; }
+  .kf-button--quiet { background: var(--cds-background); }
+}
+
+// Fields. Carbon's, at the height of the dashboard's.
+:is(.kf-main, .cds--modal-content) {
+  .cds--label { margin-block-end: 0.375rem; color: var(--cds-text-secondary); font-size: 0.8125rem; line-height: 1.4; letter-spacing: 0; }
+  .cds--text-input,
+  .cds--select-input { block-size: 2.5rem; background: var(--cds-background); font-size: 1rem; letter-spacing: 0; }
+  .cds--text-area { background: var(--cds-background); font-size: 1rem; line-height: 1.5; letter-spacing: 0; }
+  .cds--form__helper-text { font-size: 0.75rem; letter-spacing: 0; }
+
+  // Below 16 px a phone zooms into a field, so the smaller text starts with larger screens.
+  @include from($tablet) {
+    .cds--text-input,
+    .cds--select-input,
+    .cds--text-area { font-size: 0.875rem; }
+  }
+}
+.kf-field { min-inline-size: 0; }
+
+.kf-filter {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0.8125rem;
+    inset-inline-end: 0.875rem;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-block-end: 1.5px solid var(--cds-icon-primary);
+    border-inline-end: 1.5px solid var(--cds-icon-primary);
+    pointer-events: none;
+    transform: rotate(45deg);
+  }
+  &:dir(rtl)::after { transform: rotate(-45deg); }
+}
+.kf-select {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2.5rem;
+  padding-inline: 0.75rem 2rem;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius);
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+  font: inherit;
+  @include focus(1px);
+}
+
+// Menus under a button.
+.kf-dropdown { position: relative; display: inline-flex; }
+.kf-dropdown__panel {
+  position: absolute;
+  z-index: 60;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline-end: 0;
+  inline-size: max-content;
+  min-inline-size: 12rem;
+  max-inline-size: min(22rem, calc(100vw - 2rem));
+  max-block-size: min(32rem, 75dvh);
+  overflow-y: auto;
+  padding: 0.5rem;
+  border-radius: var(--kh-radius);
+  background: var(--cds-background);
+  box-shadow: var(--kf-shadow), 0 0 0 1px var(--cds-border-subtle-00);
+}
+.kf-dropdown__panel--start { inset-inline: 0 auto; }
+.kf-dropdown__name { padding: 0.25rem 0.625rem 0.5rem; font-weight: 600; @include one-line; }
+
+.kf-menu {
+  @include plain-list;
+
+  :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: var(--kh-radius-sm);
+    background: transparent;
+    color: var(--cds-text-primary);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    @include focus(-2px);
+    @include from($tablet) { min-block-size: 2.125rem; }
+
+    &:hover { background: var(--cds-layer-hover-01); }
+    &[aria-pressed='true'] { color: var(--cds-link-primary); }
+  }
+  .kf-menu__danger { color: var(--cds-text-error); }
+}
+
+.kf-toasts {
+  position: fixed;
+  z-index: 9100;
+  inset-block-end: 1rem;
+  inset-inline: 1rem;
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  pointer-events: none;
+
+  .cds--toast-notification { inline-size: min(24rem, 100%); margin: 0; pointer-events: auto; }
+}
+
+// Read by the server's checks, never by people.
+.kf-trap { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }

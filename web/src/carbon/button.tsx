@@ -1,7 +1,6 @@
 import { createEffect, createSignal, onCleanup, Show, splitProps, type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { CarbonIcon } from './icon';
-import { Checkmark, Copy as CopyIcon } from './icons';
 import { cx, uid } from './util';
 
 export type ButtonKind =
@@ -269,55 +268,5 @@ export function IconButton(props: IconButtonProps) {
         </Show>
       </ButtonBase>
     </Tooltip>
-  );
-}
-
-/** Carbon CopyButton: icon button that shows "Copied!" for a moment. */
-export function CopyButton(props: {
-  iconDescription?: string;
-  feedback?: string;
-  feedbackTimeout?: number;
-  onClick?: (event: MouseEvent) => void;
-  class?: string;
-  align?: string;
-  kind?: ButtonKind;
-  size?: ButtonSize;
-}) {
-  const [copied, setCopied] = createSignal(false);
-  let timer: number | undefined;
-  onCleanup(() => window.clearTimeout(timer));
-  return (
-    <IconButton
-      class={cx(props.class, 'cds--copy-btn', { 'cds--copy-btn--animating': copied(), 'cds--copy-btn--fade-in': copied() })}
-      label={copied() ? props.feedback ?? 'Copied!' : props.iconDescription ?? 'Copy to clipboard'}
-      align={props.align ?? 'bottom'}
-      kind={props.kind ?? 'ghost'}
-      size={props.size}
-      closeOnActivation={false}
-      onClick={(event) => {
-        setCopied(true);
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => setCopied(false), props.feedbackTimeout ?? 2000);
-        props.onClick?.(event);
-      }}
-    >
-      <Show when={copied()} fallback={<CopyIcon class="cds--snippet__icon" />}>
-        <Checkmark class="cds--snippet__icon" />
-      </Show>
-    </IconButton>
-  );
-}
-
-export function ButtonSkeleton(props: { size?: ButtonSize; small?: boolean; class?: string; href?: string }) {
-  return (
-    <div
-      class={cx(props.class, 'cds--skeleton', 'cds--btn', {
-        'cds--btn--sm': props.small || props.size === 'sm',
-        'cds--btn--md': props.size === 'md',
-        'cds--btn--lg': props.size === 'lg',
-        'cds--btn--xl': props.size === 'xl',
-        'cds--btn--2xl': props.size === '2xl',
-      })}
-    />
   );
 }

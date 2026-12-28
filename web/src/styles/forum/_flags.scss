@@ -1,0 +1,15 @@
+// Square flags (flag-icons, 1x1 set) of the interface languages only. A picture is downloaded when
+// its language is on the screen.
+.kf-language-flag {
+  flex: none;
+  display: inline-block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px var(--cds-border-subtle-01);
+  background: center / cover no-repeat;
+}
+
+@each $country in (gb, fr, es, pt, de, cn, tw, sa, in, bd, id, jp, ru, it, kr, tr, vn, pk, nl, pl, ir) {
+  .kf-language-flag--#{$country} { background-image: url('../../../node_modules/flag-icons/flags/1x1/#{$country}.svg'); }
+}

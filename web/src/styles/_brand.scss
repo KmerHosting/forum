@@ -76,6 +76,35 @@ $dark: (
   icon-disabled: #8d8d8d,
 );
 
+// Colours of highlighted code, on the layer colour of each theme (at least 4.5:1).
+$code-light: (
+  comment: #5f6368,
+  string: #0b6b3a,
+  keyword: #7b1fa2,
+  constant: #a33b00,
+  entity: #185abc,
+  support: #006064,
+  punctuation: #3c4043,
+  variable: #8a2c0d,
+);
+$code-dark: (
+  comment: #9aa0a6,
+  string: #81c995,
+  keyword: #d7aefb,
+  constant: #fcad70,
+  entity: #8ab4f8,
+  support: #78d9ec,
+  punctuation: #bdc1c6,
+  variable: #f6aea9,
+);
+
+// Shadow of what floats over the page: menus, suggestions.
+$shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
+
+@mixin code-tokens($map) {
+  @each $name, $value in $map { --kf-code-#{$name}: #{$value}; }
+}
+
 // Brand tokens as plain custom properties. Do not pass these maps to Carbon's theme() mixin:
 // a partial map matches no Carbon theme, so theme() would also re-emit every component token
 // (buttons, tags, notifications, content switcher...) with the white theme's values, which

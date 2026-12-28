@@ -9,7 +9,7 @@
     "build": "bun scripts/build.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "audit": "bun scripts/audit.ts",
+    "audit": "bun scripts/audit.ts && bun scripts/icons.ts --check",
     "test:translations": "bun scripts/test-translations.ts",
     "check": "bun run audit && bun run test:translations && bun run typecheck && bun run test && bun run build"
   },

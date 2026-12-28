@@ -1,3 +1,4 @@
+import { t as tr } from '@/lib/i18n';
 import { createContext, createEffect, on, onCleanup, Show, splitProps, useContext, type JSX } from 'solid-js';
 import { IconButton } from './button';
 import { ButtonBaseLike } from './internal';
@@ -133,8 +134,8 @@ export function Modal(props: ModalProps) {
       <IconButton
         ref={(el: HTMLButtonElement) => (closeButton = el)}
         class="cds--modal-close"
-        label={props.closeButtonLabel ?? 'Close'}
-        aria-label={props.closeButtonLabel ?? 'Close'}
+        label={props.closeButtonLabel ?? tr('carbon.close')}
+        aria-label={props.closeButtonLabel ?? tr('carbon.close')}
         align="left"
         kind="ghost"
         onClick={(event) => close(event)}
@@ -316,8 +317,8 @@ export function ModalHeader(props: {
       <div class="cds--modal-close-button">
         <IconButton
           class="cds--modal-close"
-          label={props.iconDescription ?? 'Close'}
-          aria-label={props.iconDescription ?? 'Close'}
+          label={props.iconDescription ?? tr('carbon.close')}
+          aria-label={props.iconDescription ?? tr('carbon.close')}
           align="left"
           kind="ghost"
           onClick={(event) => {
@@ -343,40 +344,6 @@ export function ModalBody(props: JSX.HTMLAttributes<HTMLDivElement> & { hasScrol
       role={local.hasScrollingContent ? 'region' : undefined}
     >
       <LayerContext.Provider value={Math.min(2, level + 1)}>{local.children}</LayerContext.Provider>
-    </div>
-  );
-}
-
-export function ModalFooter(props: {
-  class?: string;
-  primaryButtonText?: JSX.Element;
-  secondaryButtonText?: JSX.Element;
-  primaryButtonDisabled?: boolean;
-  danger?: boolean;
-  onRequestSubmit?: (event: MouseEvent) => void;
-  onRequestClose?: (event: MouseEvent) => void;
-  children?: JSX.Element;
-}) {
-  const context = useContext(ComposedModalContext);
-  return (
-    <div class={cx('cds--btn-set', 'cds--modal-footer', props.class)}>
-      <Show when={props.secondaryButtonText}>
-        <ButtonBaseLike
-          kind="secondary"
-          onClick={(event) => {
-            props.onRequestClose?.(event);
-            context.close(event);
-          }}
-        >
-          {props.secondaryButtonText}
-        </ButtonBaseLike>
-      </Show>
-      <Show when={props.primaryButtonText}>
-        <ButtonBaseLike kind={props.danger || context.danger() ? 'danger' : 'primary'} disabled={props.primaryButtonDisabled} onClick={(event) => props.onRequestSubmit?.(event)}>
-          {props.primaryButtonText}
-        </ButtonBaseLike>
-      </Show>
-      {props.children}
     </div>
   );
 }
