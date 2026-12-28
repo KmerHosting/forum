@@ -7,3 +7,4 @@ language sql security definer set search_path = '' as $$
   insert into auth.sessions (id, user_id, aal) values (gen_random_uuid(), p_account, p_aal) returning id
 $$;
 grant execute on function forum.dev_dashboard_session(uuid, text) to forum_app;
+revoke execute on function forum.dev_dashboard_session(uuid, text) from public;

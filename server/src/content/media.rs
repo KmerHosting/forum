@@ -23,6 +23,7 @@ use crate::config::Config;
 use crate::context::{Context, Role};
 use crate::error::ApiError;
 use crate::safety;
+use crate::safety::signed::{Media, call_media};
 
 pub const MAX_BYTES: usize = 8 * 1024 * 1024;
 const MAX_PIXELS: u64 = 40_000_000;
@@ -92,17 +93,20 @@ impl MediaStore {
     }
 }
 
-/// INTEGRATION: the only call to the forum-media function. `None` removes the file. With the
-/// safety part merged, the body becomes:
-/// `safety::signed::call_media(state, name, match file { Some((content_type, bytes)) =>
-/// Media::Put { content_type, bytes }, None => Media::Delete }).await`
+/// `None` removes the file.
 async fn remote(
-    _state: &AppState,
+    state: &AppState,
     name: &str,
-    _file: Option<(&'static str, Vec<u8>)>,
+    file: Option<(&'static str, Vec<u8>)>,
 ) -> Result<(), ApiError> {
-    tracing::error!(name, "the call to forum-media is not connected");
-    Err(ApiError::unavailable())
+    let media = match file {
+        Some((content_type, bytes)) => Media::Put {
+            content_type,
+            bytes,
+        },
+        None => Media::Delete,
+    };
+    call_media(state, name, media).await
 }
 
 /// (width, content), the largest last.

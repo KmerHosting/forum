@@ -101,24 +101,6 @@ begin
   return v_member;
 end $$;
 
--- The member's state, from the sanctions that still run.
-create or replace function forum.apply_sanctions(p_member bigint) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  v_state text;
-  v_shadow boolean;
-begin
-  select case when bool_or(s.kind = 'ban') then 'banned' when bool_or(s.kind = 'suspension') then 'suspended' else 'active' end,
-         coalesce(bool_or(s.kind = 'shadow_ban'), false)
-  into v_state, v_shadow
-  from forum.sanctions s where s.member_id = p_member and s.lifted_at is null and (s.until is null or s.until > now());
-  update forum.members set state = v_state, shadow_banned = v_shadow
-  where id = p_member and (state, shadow_banned) is distinct from (v_state, v_shadow);
-  if v_state = 'banned' then
-    delete from forum.sessions where member_id = p_member;
-  end if;
-end $$;
-
 -- Closes the open reports of a post and tells each person who reported it. `p_actor` may be null.
 create or replace function forum.close_reports(p_post bigint, p_state text, p_actor bigint) returns bigint[]
 language sql security definer set search_path = '' as $$
@@ -308,21 +290,6 @@ begin
   if v_sanction.kind = 'shadow_ban' then return '{}'; end if;
   perform forum.staff_notify(v_member.id, 'sanction', null, null, jsonb_build_object('kind', 'lifted', 'reason', v_reason));
   return array[v_member.id];
-end $$;
-
--- Ends the sanctions whose date has passed and says when the next one ends (null: none).
-create or replace function forum.server_expire_sanctions() returns timestamptz
-language plpgsql security definer set search_path = '' as $$
-declare
-  v_member bigint;
-begin
-  for v_member in
-    with ended as (update forum.sanctions set lifted_at = until where lifted_at is null and until <= now() returning member_id)
-    select distinct member_id from ended order by 1
-  loop
-    perform forum.apply_sanctions(v_member);
-  end loop;
-  return (select min(s.until) from forum.sanctions s where s.lifted_at is null and s.until is not null);
 end $$;
 
 -- Moderators are named here. Administrators are those of the KmerHosting dashboard.

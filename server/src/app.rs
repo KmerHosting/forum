@@ -274,7 +274,13 @@ async fn prepare(State(state): State<Shared>, mut request: Request, next: Next) 
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
     }
     request.extensions_mut().insert(context.clone());
+    let staff_change = context.path.starts_with("/api/staff/") && !request.method().is_safe();
     let response = next.run(request).await;
+    if staff_change && response.status().is_success() {
+        // Visitors see what the staff changed at once, not when the kept pages expire.
+        state.content.pages.clear();
+        state.limits.refresh();
+    }
     finish(&state, &context, response)
 }
 

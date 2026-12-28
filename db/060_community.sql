@@ -376,7 +376,7 @@ end $$;
 create or replace function forum.server_live_sessions(p_tokens bytea[]) returns setof bytea
 language sql stable security definer set search_path = '' as $$
   select s.token_hash from forum.sessions s join forum.members m on m.id = s.member_id and m.state <> 'banned'
-  where s.token_hash = any (p_tokens) and s.expires_at > now()
+  where s.token_hash = any (p_tokens) and s.expires_at > clock_timestamp()
 $$;
 
 revoke all on all functions in schema forum from public;

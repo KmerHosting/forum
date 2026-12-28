@@ -35,7 +35,8 @@ const fn quick(minute: Levels) -> Limit {
     }
 }
 
-/// Used when the setting `limits` says nothing else. The setting has the same names:
+/// Used when the setting `limits` says nothing else (its own first values, in db/020_security.sql,
+/// are the same). The setting has the same names:
 /// `{"topic": {"minute": [..5], "hour": [..5], "day": [..5], "ipHour": n, "ipDay": n},
 /// "reply": [..5 per day], "links": [..5 per post]}`. An action that is not listed here: `OTHER`.
 const DEFAULTS: &[(&str, Limit)] = &[
@@ -43,8 +44,8 @@ const DEFAULTS: &[(&str, Limit)] = &[
         "topic",
         Limit {
             minute: [2, 2, 3, 5, 20],
-            hour: Some([3, 5, 10, 20, 100]),
-            day: Some([3, 10, 30, 50, 300]),
+            hour: Some([2, 4, 10, 15, 100]),
+            day: Some([3, 10, 30, 50, 500]),
             ip_hour: Some(20),
             ip_day: Some(60),
         },
@@ -53,8 +54,8 @@ const DEFAULTS: &[(&str, Limit)] = &[
         "reply",
         Limit {
             minute: [3, 5, 10, 15, 30],
-            hour: Some([10, 30, 60, 120, 600]),
-            day: Some([10, 100, 300, 500, 3000]),
+            hour: Some([5, 15, 40, 60, 200]),
+            day: Some([10, 60, 200, 300, 1000]),
             ip_hour: Some(100),
             ip_day: Some(400),
         },
@@ -87,6 +88,26 @@ const DEFAULTS: &[(&str, Limit)] = &[
             day: Some([30, 150, 300, 500, 2000]),
             ip_hour: None,
             ip_day: Some(1000),
+        },
+    ),
+    (
+        "follow",
+        Limit {
+            minute: [10, 20, 30, 30, 60],
+            hour: None,
+            day: Some([60, 200, 500, 800, 2000]),
+            ip_hour: None,
+            ip_day: None,
+        },
+    ),
+    (
+        "bookmark",
+        Limit {
+            minute: [20, 30, 40, 40, 60],
+            hour: None,
+            day: Some([200, 500, 800, 1000, 2000]),
+            ip_hour: None,
+            ip_day: None,
         },
     ),
     (
@@ -154,7 +175,19 @@ impl Rules {
     /// From `forum.server_safety_rules()`. A part that is missing or wrong keeps its default: a
     /// typing mistake in the settings must not open or close the forum.
     pub fn read(value: &Value) -> Self {
-        let levels = |value: &Value| Levels::deserialize(value).ok();
+        // Five numbers; null is "no limit".
+        let levels = |value: &Value| -> Option<Levels> {
+            let list = value.as_array()?;
+            let mut out = [u32::MAX; 5];
+            for (slot, value) in out.iter_mut().zip(list) {
+                if !value.is_null() {
+                    *slot = value
+                        .as_u64()
+                        .and_then(|number| u32::try_from(number).ok())?;
+                }
+            }
+            (list.len() == 5).then_some(out)
+        };
         let number = |value: &Value| value.as_u64().and_then(|number| u32::try_from(number).ok());
         let set = &value["limits"];
         let limits = DEFAULTS

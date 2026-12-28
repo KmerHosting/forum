@@ -361,9 +361,9 @@ async fn limits_by_day_by_address_and_together() {
         "rate_limited"
     );
 
-    // Parallel requests do not pass together: 5 topics an hour at level 1, 4 used.
+    // Parallel requests do not pass together: 4 topics an hour at level 1, 3 used.
     let quick = context(&site, 1, 0).await;
-    sqlx::query("insert into forum.rate_events (member_id, action) select $1, 'topic' from generate_series(1, 4)")
+    sqlx::query("insert into forum.rate_events (member_id, action) select $1, 'topic' from generate_series(1, 3)")
         .bind(quick.member_id())
         .execute(&site.admin)
         .await

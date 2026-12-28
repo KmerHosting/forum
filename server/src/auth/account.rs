@@ -46,6 +46,7 @@ pub async fn sign_out(State(state): State<Shared>, context: Context) -> Response
             if let Ok(hash) = session.token_hash.as_slice().try_into() {
                 state.sessions.forget(hash);
             }
+            crate::community::close_session(&state, &session.token_hash);
         }
         let name = cookies::session_name(&state.config);
         Ok((

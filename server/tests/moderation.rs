@@ -1,5 +1,5 @@
 //! The staff requests, with a real database. The rules of each SQL function are tested one by one
-//! in db/test/moderation.sql; here is what the server adds: who may ask, the shapes and the pages.
+//! in db/test/moderation_test.sql; here is what the server adds: who may ask, the shapes and the pages.
 
 mod staff_support;
 

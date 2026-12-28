@@ -1,5 +1,5 @@
 -- Staff functions: who may call them and what they do. Run on a database of db/test/reset.sh:
---   psql -h 127.0.0.1 -p 55432 -U supabase_admin -d forum_<name> -v ON_ERROR_STOP=1 -f db/test/moderation.sql
+--   psql -h 127.0.0.1 -p 55432 -U supabase_admin -d forum_<name> -v ON_ERROR_STOP=1 -f db/test/moderation_test.sql
 -- Everything is rolled back.
 \set QUIET on
 begin;

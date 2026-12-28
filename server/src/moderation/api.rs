@@ -774,7 +774,6 @@ pub async fn add_word(
             .fetch_one(&mut *tx)
             .await?;
         tx.commit().await?;
-        state.limits.refresh();
         Ok((StatusCode::CREATED, Json(json!({ "id": new }))))
     };
     answer(&state, &context, result.await)
@@ -785,7 +784,6 @@ pub async fn remove_word(State(state): State<Shared>, context: Context, word: Id
         context.require_staff(Role::Moderator)?;
         let query = sqlx::query("select forum.staff_remove_word_rule($1)").bind(id(word)?);
         let done = act(&state, &context, query).await?;
-        state.limits.refresh();
         Ok(done)
     };
     answer(&state, &context, result.await)
@@ -823,7 +821,6 @@ pub async fn save_setting(
             .bind(&key)
             .bind(&value);
         let done = act(&state, &context, query).await?;
-        state.limits.refresh();
         if key == "embeddings_enabled" {
             state.search.set_enabled(value == Value::Bool(true));
         }
