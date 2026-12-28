@@ -2,6 +2,7 @@
 // or anything of the KmerHosting account: the server does not send them.
 import { createSignal, For, Show } from 'solid-js'
 import { Button, Search } from '@/carbon'
+import { Search as SearchIcon } from '@/carbon/icons'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { href, viewer } from '@/lib/viewer'
@@ -39,7 +40,7 @@ function MemberList() {
       </div>
       <Loaded load={load}>
         {(data) => (
-          <Show when={data.items.length} fallback={<Empty title={t('moderation.members.none')} />}>
+          <Show when={data.items.length} fallback={<Empty icon={SearchIcon} title={t('moderation.members.none')} />}>
             <ul class="kf-staff-rows">
               <For each={data.items}>
                 {(member) => (

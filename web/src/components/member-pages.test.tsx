@@ -95,4 +95,18 @@ describe('bookmarks', () => {
     expect(document.body.textContent).toContain('No bookmarks yet')
     dispose()
   })
+
+  it('says why the list could not be read and tries again', async () => {
+    await openPage()
+    const answers = [{ status: 503, body: { error: { code: 'unavailable', message: 'Not now.' } } }, { body: { topics: [], page: { page: 1, pages: 1, total: 0 } } }]
+    fakeApi({ 'GET /api/topics': () => answers.shift()! })
+    const { default: Bookmarks } = await import('@/components/bookmarks')
+    const dispose = render(() => <Bookmarks />, host())
+    await pause(5)
+    expect(document.querySelector('.kf-empty[role="alert"] h2')?.textContent).toBe('Not now.')
+    button('Try again').click()
+    await pause(5)
+    expect(document.querySelector('.kf-empty h2')?.textContent).toBe('No bookmarks yet')
+    dispose()
+  })
 })

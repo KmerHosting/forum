@@ -18,7 +18,7 @@ use super::{code, cookies};
 use crate::app::{AppState, Shared, cookie, redirect};
 use crate::context::{Context, localized};
 use crate::error::ApiError;
-use crate::page::{self, Page};
+use crate::page::{self, Notice, Page};
 use crate::{locale, safety};
 
 const MAX_RETURN: usize = 500;
@@ -237,17 +237,15 @@ fn problem(state: &AppState, context: &Context, error: &ApiError, back: &str) ->
     let mut page = Page::new(
         t("auth.failed.title"),
         text.clone(),
-        html! {
-            section.kf-status {
-                h1 { (t("auth.failed.title")) }
-                p { (text) }
-                p {
-                    a.kf-link href=(again) { (t("auth.failed.again")) }
-                    " "
-                    a.kf-link href=(context.href("/")) { (t("shell.home")) }
-                }
-            }
-        },
+        page::notice(Notice {
+            icon: "Locked",
+            title: &t("auth.failed.title"),
+            text: Some(&text),
+            actions: html! {
+                (page::action(&again, &t("auth.failed.again")))
+                (page::quiet_action(&context.href("/"), &t("shell.home")))
+            },
+        }),
     );
     page.status = error.status;
     no_store(page::render(state, context, page))

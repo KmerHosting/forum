@@ -13,6 +13,7 @@ use time::OffsetDateTime;
 use time::macros::format_description;
 
 use crate::app::AppState;
+use crate::content::views::icon;
 use crate::context::Context;
 
 /// Everything a page sends besides the shell.
@@ -283,6 +284,40 @@ pub fn render(state: &AppState, context: &Context, page: Page) -> Response {
     response
 }
 
+/// The whole content of a page that only says something: an icon, a title, one or two sentences and
+/// the next step. Every such page uses it, so they all look the same.
+pub struct Notice<'a> {
+    /// Name of a Carbon icon of content/icons.rs.
+    pub icon: &'a str,
+    pub title: &'a str,
+    pub text: Option<&'a str>,
+    /// `action` and `quiet_action`, or a form.
+    pub actions: Html,
+}
+
+pub fn notice(notice: Notice) -> Html {
+    html! {
+        section.kf-status {
+            div.kf-notice {
+                span.kf-notice__icon { (icon(notice.icon, 24)) }
+                h1 { (notice.title) }
+                @if let Some(text) = notice.text { p { (text) } }
+                div.kf-notice__actions { (notice.actions) }
+            }
+        }
+    }
+}
+
+/// The main step of a notice. One at most.
+pub fn action(href: &str, text: &str) -> Html {
+    html! { a.kf-button href=(href) { (text) } }
+}
+
+/// Another way out of a notice.
+pub fn quiet_action(href: &str, text: &str) -> Html {
+    html! { a.kf-button.kf-button--ghost href=(href) { (text) } }
+}
+
 /// The page for an error, in the site's design.
 pub fn error_page(state: &AppState, context: &Context, error: &crate::error::ApiError) -> Response {
     let key = format!("error.{}", error.code);
@@ -291,17 +326,61 @@ pub fn error_page(state: &AppState, context: &Context, error: &crate::error::Api
         .find(context.locale, &key)
         .unwrap_or_else(|| state.messages.get(context.locale, "error.unavailable"))
         .to_string();
-    let home = state.messages.get(context.locale, "shell.home").to_string();
-    let mut page = Page::new(
-        text.clone(),
-        text.clone(),
-        html! {
-            section.kf-status {
-                h1 { (text) }
-                p { a.kf-link href=(context.href("/")) { (home) } }
-            }
-        },
-    );
+    let t = |key: &'static str| state.text(context, key);
+    let home = context.href("/");
+    let mut here = context.href(&context.path);
+    if let Some(query) = &context.query {
+        here = format!("{here}?{query}");
+    }
+    // `//host` would lead to another site.
+    if here.starts_with("//") {
+        here = home.clone();
+    }
+    let sign_in = || {
+        let back: String = form_urlencoded::byte_serialize(here.as_bytes()).collect();
+        action(
+            &format!("/auth/start?return_to={back}"),
+            &t("shell.sign_in"),
+        )
+    };
+    let (icon, actions) = match error.code {
+        "not_found" => (
+            "Search",
+            html! {
+                (action(&home, &t("shell.home")))
+                (quiet_action(&context.href("/search"), &t("content.search.title")))
+            },
+        ),
+        "sign_in_required" | "mfa_required" => (
+            "Locked",
+            html! { (sign_in()) (quiet_action(&home, &t("shell.home"))) },
+        ),
+        "account_unavailable" | "suspended" | "banned" | "address_blocked" => (
+            "Locked",
+            html! {
+                (action(&home, &t("shell.home")))
+                (quiet_action(
+                    &format!("{}/?view=support-requests&new=1", state.config.dash_origin),
+                    &t("ui.support.action"),
+                ))
+            },
+        ),
+        "not_allowed" => ("Locked", action(&home, &t("shell.home"))),
+        _ => (
+            "Information",
+            html! {
+                (action(&here, &t("moderation.try_again")))
+                (quiet_action(&home, &t("shell.home")))
+            },
+        ),
+    };
+    let main = notice(Notice {
+        icon,
+        title: &text,
+        text: None,
+        actions,
+    });
+    let mut page = Page::new(text.clone(), text, main);
     page.status = error.status;
     render(state, context, page)
 }

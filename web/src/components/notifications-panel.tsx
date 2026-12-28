@@ -1,7 +1,9 @@
 // The page "Notifications".
 import { createSignal, onMount, Show } from 'solid-js'
 import { Button } from '@/carbon/button'
+import { Notification } from '@/carbon/icons'
 import { InlineLoading } from '@/carbon/layout'
+import { EmptyBox, FailureBox } from '@/components/empty-box'
 import { items, loadNotifications, markRead, startNotifications, unread } from '@/components/live-notifications'
 import { NotificationList } from '@/components/notification-list'
 import { SignInNote } from '@/components/sign-in-note'
@@ -38,9 +40,9 @@ export default function NotificationsPanel() {
         <a class="kf-link" href={href('/settings')}>{t('ui.notifications.settings')}</a>
         <Show when={unread() > 0}><Button kind="ghost" size="sm" onClick={() => void markRead().catch(notifyFailure)}>{t('ui.notifications.read_all')}</Button></Show>
       </div>
-      <Show when={failure()}><p class="kf-quiet" role="alert">{failure()}</p></Show>
+      <Show when={failure()}><Show when={items()} fallback={<FailureBox text={failure()} onRetry={() => void load(false)} />}><p class="kf-quiet" role="alert">{failure()}</p></Show></Show>
       <Show when={items()} fallback={<Show when={busy()}><InlineLoading description={t('ui.loading')} /></Show>}>
-        <Show when={items()!.length} fallback={<div class="kf-empty"><h2>{t('ui.notifications.empty')}</h2><p>{t('ui.notifications.empty_text')}</p></div>}>
+        <Show when={items()!.length} fallback={<EmptyBox icon={Notification} title={t('ui.notifications.empty')} text={t('ui.notifications.empty_text')} />}>
           <NotificationList items={items()!} />
           <Show when={more()}><div class="kf-actions"><Button kind="tertiary" size="sm" disabled={busy()} onClick={() => void load(true)}>{t('ui.more')}</Button></div></Show>
         </Show>

@@ -1,6 +1,9 @@
 // Pieces shared by the sections of the staff area and by the topic tools.
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show, type JSX } from 'solid-js'
 import { Button, InlineLoading, InlineNotification, Modal, Select, SelectItem, TextArea, uid } from '@/carbon'
+import type { CarbonIcon } from '@/carbon/icon'
+import { Checkmark } from '@/carbon/icons'
+import { EmptyBox } from '@/components/empty-box'
 import { api, ApiFailure } from '@/lib/api'
 import { t, tOr } from '@/lib/i18n'
 import { href, viewer } from '@/lib/viewer'
@@ -78,12 +81,9 @@ export function Failure(props: { text: string }) {
   )
 }
 
-export function Empty(props: { title: string; text?: string }) {
+export function Empty(props: { title: string; text?: string; icon?: CarbonIcon }) {
   return (
-    <div class="kf-staff-empty">
-      <p class="kf-staff-empty__title">{props.title}</p>
-      <Show when={props.text}><p>{props.text}</p></Show>
-    </div>
+    <EmptyBox icon={props.icon ?? Checkmark} title={props.title} text={props.text} />
   )
 }
 

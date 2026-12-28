@@ -1,6 +1,7 @@
 // Tags: rename, merge (rename to a tag that exists), block.
 import { createSignal, For, Show } from 'solid-js'
 import { Button, Search, TextInput } from '@/carbon'
+import { Search as SearchIcon } from '@/carbon/icons'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import type { Listed, StaffTag } from '@/staff/types'
@@ -54,7 +55,7 @@ export default function Tags() {
       {notice.view}
       <Loaded load={load}>
         {(data) => (
-          <Show when={data.items.length} fallback={<Empty title={t('admin.tags.none')} />}>
+          <Show when={data.items.length} fallback={<Empty icon={SearchIcon} title={t('admin.tags.none')} />}>
             <ul class="kf-staff-rows">
               <For each={data.items}>
                 {(tag) => (
