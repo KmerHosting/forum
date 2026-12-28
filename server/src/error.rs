@@ -137,6 +137,8 @@ const KNOWN_CODES: &[&str] = &[
     "registration_closed",
     "edit_closed",
     "has_replies",
+    "reason_required",
+    "address_unknown",
 ];
 
 fn known_code(message: &str) -> Option<&'static str> {
