@@ -1,56 +1,108 @@
-name: Release and deploy forum
+name: Release
+
+# Release Please: prepares the release pull request from Conventional Commits, merges it and publishes
+# the release once CI has passed on main. Publishing a release does not deploy: artifacts.yml attaches
+# the server build, and deploy/release-deploy.sh installs it, on the server.
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: forum-release-deploy
+  group: forum-release
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: [self-hosted, kh-ubuntu-24.04]
+  release-please:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    outputs:
+      release_created: ${{ steps.first.outputs.release_created || steps.publish.outputs.release_created || steps.release.outputs.release_created }}
+      tag_name: ${{ steps.first.outputs.tag_name || steps.publish.outputs.tag_name || steps.release.outputs.tag_name }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      # v1.0.0 is the version this code starts with (.release-please-manifest.json, CHANGELOG.md):
+      # Release Please works from it, so it is published here, once, when it does not exist yet.
+      - name: Check out
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
-      - name: Create semver release
-        id: release
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Publish the first release
+        id: first
+        shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
         run: |
-          version="v$(node -p "require('./package.json').version")"
-          git fetch --tags --force
-          if git rev-parse "$version" >/dev/null 2>&1; then
-            echo "created=false" >> "$GITHUB_OUTPUT"
-            echo "$version already exists; no duplicate release will be created."
-            exit 0
-          fi
-          git tag "$version" "$GITHUB_SHA"
-          git push origin "$version"
-          gh release create "$version" --verify-tag --title "$version" --generate-notes
-          echo "created=true" >> "$GITHUB_OUTPUT"
-      - name: Deployment handoff
+          set -Eeuo pipefail
+          [[ "$(cat version.txt)" == 1.0.0 ]] || exit 0
+          tags="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          ! grep -qx v1.0.0 <<<"$tags" || exit 0
+          notes="$(mktemp)"
+          sed -n '/^## 1\.0\.0/,$p' CHANGELOG.md | tail -n +2 > "$notes"
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title v1.0.0 --notes-file "$notes"
+          { echo "release_created=true"; echo "tag_name=v1.0.0"; } >> "$GITHUB_OUTPUT"
+
+      - name: Prepare or publish release
+        id: release
+        if: steps.first.outputs.release_created != 'true'
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Auto-merge Release Please pull request
+        id: auto-merge
+        if: steps.release.outputs.prs_created == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          RELEASE_PRS: ${{ steps.release.outputs.prs }}
         run: |
-          echo "Deployment is handled by forum.kmerhosting.com-auto-deploy.timer on the VPS."
-          echo "The timer polls main every ~2 minutes; GitHub Actions does not require inbound SSH access."
-      - name: Verify public forum health
-        run: |
-          curl --fail --silent --show-error \
-            --retry 12 \
-            --retry-all-errors \
-            --retry-delay 10 \
-            --max-time 20 \
-            https://forum.kmerhosting.com/ >/dev/null
+          set -Eeuo pipefail
+          merged=false
+          while IFS= read -r pr; do
+            [[ -n "$pr" ]] || continue
+            head="$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json headRefName --jq .headRefName)"
+            title="$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json title --jq .title)"
+            if [[ "$head" != release-please--* ]] || [[ ! "$title" =~ ^chore\(.*\):[[:space:]]release[[:space:]] ]]; then
+              echo "::error::Refusing to auto-merge unexpected PR #$pr ($head / $title)"
+              exit 1
+            fi
+            if gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+              merged=true
+              echo "Merged Release Please PR #$pr."
+            else
+              echo "::warning::Release Please PR #$pr is not currently mergeable; leaving it open."
+            fi
+          done < <(jq -r '.[].number' <<<"$RELEASE_PRS")
+          echo "merged=$merged" >> "$GITHUB_OUTPUT"
+
+      - name: Publish merged release
+        id: publish
+        if: steps.auto-merge.outputs.merged == 'true'
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  artifacts:
+    name: Release artifacts
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/artifacts.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}

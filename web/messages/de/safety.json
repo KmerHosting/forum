@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Bitte schließen Sie die Sicherheitsprüfung ab, bevor Sie schreiben.",
+  "error.captcha_failed": "Die Sicherheitsprüfung war nicht erfolgreich. Bitte versuchen Sie es erneut.",
+  "error.private_data": "Ihr Text enthält offenbar private Daten, zum Beispiel ein Passwort, einen Schlüssel, eine E-Mail-Adresse oder eine Kartennummer. Entfernen Sie diese Daten, bevor Sie schreiben.",
+  "error.word_blocked": "Ihr Text enthält etwas, das hier nicht erlaubt ist. Bitte lesen Sie die Community-Regeln.",
+  "error.too_many_links": "Ihr Text enthält zu viele Links. Sie können derzeit höchstens {max} hinzufügen.",
+  "error.duplicate": "Sie haben diesen Text bereits veröffentlicht.",
+  "error.address_blocked": "Aus Ihrem Netzwerk kann nicht geschrieben werden. Wenden Sie sich an den Support, wenn Sie das für einen Irrtum halten."
+}

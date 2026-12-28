@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Voltooi de beveiligingscontrole voordat u iets plaatst.",
+  "error.captcha_failed": "De beveiligingscontrole is niet gelukt. Probeer het opnieuw.",
+  "error.private_data": "Uw tekst lijkt privégegevens te bevatten, zoals een wachtwoord, een sleutel, een e-mailadres of een kaartnummer. Verwijder deze voordat u iets plaatst.",
+  "error.word_blocked": "Uw tekst bevat iets dat hier niet is toegestaan. Lees de communityregels.",
+  "error.too_many_links": "Uw tekst bevat te veel links. U kunt er nu maximaal {max} toevoegen.",
+  "error.duplicate": "U hebt deze tekst al geplaatst.",
+  "error.address_blocked": "Plaatsen vanaf uw netwerk is niet mogelijk. Neem contact op met support als u denkt dat dit een fout is."
+}

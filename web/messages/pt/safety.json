@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Conclua a verificação de segurança antes de publicar.",
+  "error.captcha_failed": "A verificação de segurança falhou. Tente novamente.",
+  "error.private_data": "O seu texto parece conter dados privados, como uma palavra-passe, uma chave, um endereço de email ou um número de cartão. Remova-os antes de publicar.",
+  "error.word_blocked": "O seu texto contém algo que não é permitido aqui. Leia as regras da comunidade.",
+  "error.too_many_links": "O seu texto tem demasiadas ligações. Agora pode adicionar no máximo {max}.",
+  "error.duplicate": "Já publicou este texto.",
+  "error.address_blocked": "Não é possível publicar a partir da sua rede. Contacte o suporte se achar que é um erro."
+}

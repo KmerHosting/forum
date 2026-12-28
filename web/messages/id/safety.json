@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Selesaikan pemeriksaan keamanan sebelum membuat kiriman.",
+  "error.captcha_failed": "Pemeriksaan keamanan tidak berhasil. Silakan coba lagi.",
+  "error.private_data": "Teks Anda tampaknya memuat data pribadi, seperti kata sandi, kunci, alamat email, atau nomor kartu. Hapus sebelum mengirim.",
+  "error.word_blocked": "Teks Anda memuat sesuatu yang tidak diperbolehkan di sini. Silakan baca aturan komunitas.",
+  "error.too_many_links": "Teks Anda memuat terlalu banyak tautan. Saat ini Anda dapat menambahkan maksimal {max}.",
+  "error.duplicate": "Anda sudah mengirim teks ini.",
+  "error.address_blocked": "Kiriman tidak dapat dibuat dari jaringan Anda. Hubungi dukungan jika menurut Anda ini keliru."
+}

@@ -1,0 +1,10 @@
+# To add to supabase/config.toml of KmerHosting/kmerhosting-supabase.
+
+# Forum (forum.kmerhosting.com). forum-auth checks the person's session itself; forum-media and
+# forum-mail accept only calls signed by the forum's server.
+[functions.forum-auth]
+verify_jwt = false
+[functions.forum-media]
+verify_jwt = false
+[functions.forum-mail]
+verify_jwt = false

@@ -1,0 +1,13 @@
+# Installs the latest GitHub release of forum.kmerhosting.com: download, SHA-256 check, switch, health check,
+# switch back on failure. No compiler on the server. Started by forum.kmerhosting.com-release-deploy.timer,
+# or by hand: systemctl start forum.kmerhosting.com-release-deploy (journalctl -u forum.kmerhosting.com-release-deploy).
+# Its own copy of the script: the kh-release-deploy of the other services cannot read a private repository.
+[Unit]
+Description=Deploy the latest forum.kmerhosting.com release from GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env
+TimeoutStartSec=10min

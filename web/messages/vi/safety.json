@@ -1,0 +1,9 @@
+{
+  "error.captcha_required": "Vui lòng hoàn tất bước kiểm tra bảo mật trước khi đăng bài.",
+  "error.captcha_failed": "Kiểm tra bảo mật không thành công. Vui lòng thử lại.",
+  "error.private_data": "Văn bản của bạn có vẻ chứa dữ liệu riêng tư, như mật khẩu, khóa, địa chỉ email hoặc số thẻ. Hãy xóa trước khi đăng bài.",
+  "error.word_blocked": "Văn bản của bạn chứa nội dung không được phép ở đây. Vui lòng đọc quy tắc cộng đồng.",
+  "error.too_many_links": "Văn bản của bạn có quá nhiều liên kết. Hiện bạn chỉ có thể thêm tối đa {max}.",
+  "error.duplicate": "Bạn đã đăng văn bản này rồi.",
+  "error.address_blocked": "Không thể đăng bài từ mạng của bạn. Hãy liên hệ bộ phận hỗ trợ nếu bạn cho rằng đây là nhầm lẫn."
+}
