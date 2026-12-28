@@ -1768,8 +1768,8 @@ async fn drafts_are_private() {
         1
     );
     assert_eq!(
-        w.get(Some(&other), "/api/drafts/new-topic").await.status,
-        StatusCode::NOT_FOUND
+        w.get(Some(&other), "/api/drafts/new-topic").await.json(),
+        json!(null)
     );
     assert_eq!(w.get(Some(&other), "/api/drafts").await.json(), json!([]));
     assert_eq!(
@@ -1805,8 +1805,8 @@ async fn drafts_are_private() {
     // Publishing uses it up.
     w.topic(&member, json!({})).await;
     assert_eq!(
-        w.get(Some(&member), "/api/drafts/new-topic").await.status,
-        StatusCode::NOT_FOUND
+        w.get(Some(&member), "/api/drafts/new-topic").await.json(),
+        json!(null)
     );
     w.send(
         Some(&member),

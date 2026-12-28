@@ -48,10 +48,5 @@
   "badge.expert.name": "Expert",
   "badge.expert.description": "Gave 50 accepted solutions.",
   "badge.trusted.name": "Trusted",
-  "badge.trusted.description": "Reached the highest level of trust.",
-  "trust.0.name": "New",
-  "trust.1.name": "Member",
-  "trust.2.name": "Regular",
-  "trust.3.name": "Trusted",
-  "trust.4.name": "Staff"
+  "badge.trusted.description": "Reached the highest level of trust."
 }

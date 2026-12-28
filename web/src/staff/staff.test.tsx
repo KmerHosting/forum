@@ -187,7 +187,7 @@ describe('members', () => {
     await settle()
     expect(page.textContent).toContain('Trust level')
     expect(() => button(page, 'Sanction')).toThrow()
-    expect(() => button(page, 'Name moderator')).toThrow()
+    expect(() => button(page, 'Make moderator')).toThrow()
   })
 })
 

@@ -210,7 +210,7 @@ pub async fn drafts(State(state): State<Shared>, context: Context) -> Response {
     answer(&state, &context, result)
 }
 
-/// GET /api/drafts/{key}
+/// GET /api/drafts/{key}: `null` when nothing is kept under this key.
 pub async fn draft(
     State(state): State<Shared>,
     context: Context,
@@ -219,12 +219,12 @@ pub async fn draft(
     let result = async {
         let member = context.require_member()?.id;
         let mut tx = state.db.begin(&context).await?;
-        let draft: Draft = sqlx::query_as(
+        let draft: Option<Draft> = sqlx::query_as(
             "select key, payload, updated_at from forum.drafts where member_id = $1 and key = $2",
         )
         .bind(member)
         .bind(&key)
-        .fetch_one(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?;
         Ok(Json(draft))
     }

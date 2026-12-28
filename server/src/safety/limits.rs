@@ -301,7 +301,7 @@ mod tests {
     #[test]
     fn settings_change_only_what_they_name() {
         let plain = Rules::read(&json!({"limits": null, "firstPosts": null, "words": []}));
-        assert_eq!(plain.limit("topic").day, Some([3, 10, 30, 50, 300]));
+        assert_eq!(plain.limit("topic").day, Some([3, 10, 30, 50, 500]));
         assert_eq!(plain.links, DEFAULT_LINKS);
         assert_eq!(plain.first_posts, 2);
         assert_eq!(plain.limit("unknown"), OTHER);

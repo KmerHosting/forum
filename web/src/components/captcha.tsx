@@ -46,6 +46,8 @@ export function Captcha(props: { attempt: number; onAnswer: (token: string | nul
         sitekey: viewer.turnstileSiteKey,
         theme: theme() === 'g100' ? 'dark' : 'light',
         language: viewer.locale === 'zh-Hans' ? 'zh-cn' : viewer.locale === 'zh-Hant' ? 'zh-tw' : 'auto',
+        // The server only accepts answers made for this use.
+        action: 'forum-post',
         size: 'flexible',
         callback: (token: string) => props.onAnswer(token),
         'expired-callback': () => props.onAnswer(null),
