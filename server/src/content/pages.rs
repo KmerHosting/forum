@@ -77,18 +77,43 @@ fn with_page(path: &str, page: i64) -> String {
     }
 }
 
-/// The filters as one text: two addresses that mean the same list share their page.
-fn list_key(path: &str, filters: &Filters) -> String {
-    let part = |value: &Option<String>| value.clone().unwrap_or_default();
-    format!(
-        "{path} {} {} {} {} {} {}",
-        filters.sort,
-        part(&filters.kind),
-        part(&filters.language),
-        part(&filters.status),
-        part(&filters.tag),
-        filters.page
+/// The same request with nothing in its query but what the page reads. A page that is kept for
+/// others then repeats nothing else of the address someone came with, and two addresses that mean
+/// the same page share it.
+fn with_query(context: Context, values: &[(&str, Option<&str>)]) -> Context {
+    let mut query = form_urlencoded::Serializer::new(String::new());
+    for (name, value) in values {
+        if let Some(value) = value {
+            query.append_pair(name, value);
+        }
+    }
+    let query = query.finish();
+    Context {
+        query: (!query.is_empty()).then_some(query),
+        ..context
+    }
+}
+
+fn with_filters(context: Context, filters: &Filters, view: &str) -> Context {
+    let page = filters.page.to_string();
+    let sort = filters.sort.as_str();
+    with_query(
+        context,
+        &[
+            ("sort", (sort != query::default_sort(view)).then_some(sort)),
+            ("kind", filters.kind.as_deref().filter(|_| view != "ideas")),
+            ("language", filters.language.as_deref()),
+            ("status", filters.status.as_deref()),
+            ("tag", filters.tag.as_deref().filter(|_| view != "tag")),
+            ("page", (filters.page > 1).then_some(page.as_str())),
+        ],
     )
+}
+
+/// What a page is kept under: its address, once the query is reduced to what the page reads.
+fn key(context: &Context) -> String {
+    let query = context.query.as_deref().unwrap_or_default();
+    format!("{}?{query}", context.path)
 }
 
 /// The canonical address of a list: its own for the next pages of the plain list, and the first
@@ -161,7 +186,7 @@ async fn home(State(state): State<Shared>, context: Context) -> Response {
     }
     let result = async {
         let filters = query::filters(context.query.as_deref(), "home");
-        let key = list_key("/", &filters);
+        let context = with_filters(context.clone(), &filters, "home");
         let build = async {
             let mut tx = state.db.begin(&context).await?;
             let categories = query::categories(&mut tx, &state, &context).await?;
@@ -180,7 +205,11 @@ async fn home(State(state): State<Shared>, context: Context) -> Response {
                 .push(seo::website(&state, &state.text(&context, "site.name")));
             Ok(page)
         };
-        let page = state.content.pages.get(&context, &key, build).await?;
+        let page = state
+            .content
+            .pages
+            .get(&context, &key(&context), build)
+            .await?;
         Ok(page::render(&state, &context, page))
     }
     .await;
@@ -217,7 +246,7 @@ async fn category(
     let result = async {
         let filters = query::filters(context.query.as_deref(), "category");
         let path = format!("/c/{slug}");
-        let key = list_key(&path, &filters);
+        let context = with_filters(context.clone(), &filters, "category");
         let build = async {
             let mut tx = state.db.begin(&context).await?;
             let categories = query::categories(&mut tx, &state, &context).await?;
@@ -248,7 +277,11 @@ async fn category(
             page.head = Some(feed_link(&state, &feed, &page.title));
             Ok(page)
         };
-        let page = state.content.pages.get(&context, &key, build).await?;
+        let page = state
+            .content
+            .pages
+            .get(&context, &key(&context), build)
+            .await?;
         Ok(page::render(&state, &context, page))
     }
     .await;
@@ -263,7 +296,7 @@ async fn tag(State(state): State<Shared>, context: Context, Path(slug): Path<Str
         let mut filters = query::filters(context.query.as_deref(), "tag");
         filters.tag = Some(slug.clone());
         let path = format!("/tags/{slug}");
-        let key = list_key(&path, &filters);
+        let context = with_filters(context.clone(), &filters, "tag");
         let build = async {
             let mut tx = state.db.begin(&context).await?;
             // Nobody learns that a tag exists only on topics that wait for a review.
@@ -293,7 +326,7 @@ async fn tag(State(state): State<Shared>, context: Context, Path(slug): Path<Str
             };
             list_page(&state, &context, &mut tx, list, categories.tree, filters).await
         };
-        let page = state.content.pages.get(&context, &key, build).await?;
+        let page = state.content.pages.get(&context, &key(&context), build).await?;
         Ok(page::render(&state, &context, page))
     }
     .await;
@@ -304,7 +337,7 @@ async fn ideas(State(state): State<Shared>, context: Context) -> Response {
     let result = async {
         let mut filters = query::filters(context.query.as_deref(), "ideas");
         filters.kind = Some("idea".into());
-        let key = list_key("/ideas", &filters);
+        let context = with_filters(context.clone(), &filters, "ideas");
         let build = async {
             let mut tx = state.db.begin(&context).await?;
             let categories = query::categories(&mut tx, &state, &context).await?;
@@ -325,7 +358,11 @@ async fn ideas(State(state): State<Shared>, context: Context) -> Response {
             };
             list_page(&state, &context, &mut tx, list, categories.tree, filters).await
         };
-        let page = state.content.pages.get(&context, &key, build).await?;
+        let page = state
+            .content
+            .pages
+            .get(&context, &key(&context), build)
+            .await?;
         Ok(page::render(&state, &context, page))
     }
     .await;
@@ -333,6 +370,7 @@ async fn ideas(State(state): State<Shared>, context: Context) -> Response {
 }
 
 async fn tags(State(state): State<Shared>, context: Context) -> Response {
+    let context = with_query(context, &[]);
     let result = async {
         let build = async {
             let mut tx = state.db.begin(&context).await?;
@@ -347,7 +385,11 @@ async fn tags(State(state): State<Shared>, context: Context) -> Response {
             page.breadcrumbs = vec![home_crumb(&state, &context), (title, "/tags".into())];
             Ok(page)
         };
-        let page = state.content.pages.get(&context, "/tags", build).await?;
+        let page = state
+            .content
+            .pages
+            .get(&context, &key(&context), build)
+            .await?;
         Ok(page::render(&state, &context, page))
     }
     .await;
@@ -448,8 +490,15 @@ async fn topic(
         let mut response = if markdown_wanted(accept) {
             topic_markdown(&state, &context, id).await?
         } else {
+            let page = number.to_string();
+            let page = (number > 1).then_some(page.as_str());
+            let context = with_query(context.clone(), &[("page", page)]);
             let build = topic_page(&state, &context, id, number, &path);
-            let page = state.content.pages.get(&context, &path, build).await?;
+            let page = state
+                .content
+                .pages
+                .get(&context, &key(&context), build)
+                .await?;
             page::render(&state, &context, page)
         };
         response
@@ -602,7 +651,14 @@ async fn profile(
     let result = async {
         let replies = parameter(&context, "tab").as_deref() == Some("replies");
         let number = query::filters(context.query.as_deref(), "profile").page;
-        let key = format!("/u/{handle} {replies} {number}");
+        let page = number.to_string();
+        let context = with_query(
+            context.clone(),
+            &[
+                ("tab", replies.then_some("replies")),
+                ("page", (number > 1).then_some(page.as_str())),
+            ],
+        );
         // One address per member: with the letters they chose.
         let mut moved = None;
         let build = async {
@@ -649,7 +705,11 @@ async fn profile(
             ];
             Ok(page)
         };
-        let page = state.content.pages.get(&context, &key, build).await;
+        let page = state
+            .content
+            .pages
+            .get(&context, &key(&context), build)
+            .await;
         if let Some(name) = moved {
             return Ok(redirect(
                 StatusCode::MOVED_PERMANENTLY,

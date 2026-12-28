@@ -129,11 +129,20 @@ async fn world() -> Option<World> {
     let owner = PgPool::connect(&format!("postgres://postgres:postgres@{host}/{name}"))
         .await
         .unwrap();
-    // The first posts of a member are published at once here; the tests hold what they need held.
-    sqlx::query("insert into forum.settings (key, value) values ('first_posts_to_review', '0') on conflict (key) do update set value = '0'")
-        .execute(&owner)
-        .await
-        .unwrap();
+    // Here the first posts of a member are published at once and nobody writes too fast: the tests
+    // hold what they need held, and the limits have their own tests.
+    let many = [1000; 5];
+    let often = json!({ "minute": many, "hour": many, "day": many });
+    let limits =
+        json!({ "topic": often, "reply": often, "edit": often, "upload": often, "links": many });
+    for (key, value) in [("first_posts_to_review", json!(0)), ("limits", limits)] {
+        sqlx::query("insert into forum.settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value")
+            .bind(key)
+            .bind(value)
+            .execute(&owner)
+            .await
+            .unwrap();
+    }
     Some(World {
         site: app::router(state.clone()),
         content: forum::content::routes().with_state(state.clone()),
@@ -2234,6 +2243,23 @@ async fn kept_pages_hold_nothing_personal() {
             !page.text.contains("secret-csrf-token") && page.text.contains("\"signedIn\":false")
         );
     }
+    // Nor what was in the address the first visitor came with.
+    for place in [
+        "/",
+        "/c/vps",
+        "/ideas",
+        "/tags",
+        &url,
+        &format!("/u/{}", member.handle),
+    ] {
+        w.forget_pages();
+        for query in ["?token=private-word", "?sort=private-word&page=1", ""] {
+            let page = w.get(None, &format!("{place}{query}")).await;
+            assert_eq!(page.status, StatusCode::OK);
+            assert!(!page.text.contains("private-word"), "{place}{query}");
+        }
+    }
+    w.get(None, &url).await;
     // Kept indeed: a change made behind the server is not seen yet, one made through it is.
     let topic: i64 = url.split('/').nth(2).unwrap().parse().unwrap();
     w.sql(
