@@ -232,11 +232,11 @@ begin
       language = coalesce(p_language, t.language), updated_at = now()
     where t.id = v_topic.id;
   end if;
-  if not v_own then
+  if v_staff and not v_own then
     perform forum.staff_log(case when v_tags_only then 'topic.tags' else 'post.edit' end, 'post', p_post::text, '',
       jsonb_strip_nulls(jsonb_build_object('title', case when v_title then v_topic.title end, 'tags', to_jsonb(v_old_tags))),
       jsonb_strip_nulls(jsonb_build_object('title', case when v_title then p_title end, 'tags', to_jsonb(p_tags), 'text_changed', v_text)));
-  elsif not v_staff and cardinality(coalesce(p_hold, '{}')) > 0 then
+  elsif v_own and not v_staff and cardinality(coalesce(p_hold, '{}')) > 0 then
     perform forum.hold_post(p_post, p_hold);
     perform forum.set_post_state(p_post, 'held');
   end if;

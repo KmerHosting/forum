@@ -558,9 +558,9 @@ async fn topic_markdown(
         ("question", false) => ", not solved yet",
         _ => "",
     };
-    let _ = write!(
+    let _ = writeln!(
         text,
-        "A {}{solved} in {}. Language: {}. Replies: {}. Address: {url}\n",
+        "A {}{solved} in {}. Language: {}. Replies: {}. Address: {url}",
         topic.kind, topic.category.name, topic.language, topic.reply_count
     );
     for (position, handle, role, body, at, solution) in posts {

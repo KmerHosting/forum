@@ -105,14 +105,16 @@ async fn remote(
     Err(ApiError::unavailable())
 }
 
+/// (width, content), the largest last.
+type Files = Vec<(u32, Vec<u8>)>;
+
 pub struct Prepared {
     /// Of the largest file.
     pub width: u32,
     pub height: u32,
     pub content_type: &'static str,
     pub extension: &'static str,
-    /// (width, content), the largest last.
-    pub files: Vec<(u32, Vec<u8>)>,
+    pub files: Files,
 }
 
 fn unreadable(error: image::ImageError) -> ApiError {
@@ -176,7 +178,7 @@ fn webp(image: &DynamicImage, transparent: bool) -> Result<Vec<u8>, ApiError> {
 fn encode(
     images: Vec<(u32, DynamicImage)>,
     was_jpeg: bool,
-) -> Result<(&'static str, &'static str, Vec<(u32, Vec<u8>)>), ApiError> {
+) -> Result<(&'static str, &'static str, Files), ApiError> {
     let Some((_, largest)) = images.last() else {
         return Err(ApiError::bad_request("image_not_supported"));
     };

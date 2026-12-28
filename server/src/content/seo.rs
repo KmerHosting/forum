@@ -11,8 +11,10 @@ use super::query::FullTopic;
 use super::text::excerpt;
 use crate::app::AppState;
 
-/// Comments given with a post; search engines read the page for the rest.
+/// Comments given with a post, and the length of a text; search engines read the page for the rest.
 const COMMENTS: usize = 20;
+const TEXT: usize = 5_000;
+const REPLY: usize = 1_500;
 
 pub fn date(at: OffsetDateTime) -> String {
     let at = at.to_offset(time::UtcOffset::UTC);
@@ -57,7 +59,7 @@ pub fn topic(state: &AppState, full: &FullTopic) -> Option<Value> {
     let summary = &topic.summary;
     let first = topic.posts.first().filter(|post| post.position == 1)?;
     let url = format!("{}{}", state.config.origin, topic_path(summary));
-    let text = excerpt(&first.body_html, 5_000);
+    let text = excerpt(&first.body_html, TEXT);
     let replies: Vec<&Post> = topic
         .posts
         .iter()
@@ -67,7 +69,7 @@ pub fn topic(state: &AppState, full: &FullTopic) -> Option<Value> {
         let answer = |post: &&Post| {
             json!({
                 "@type": "Answer",
-                "text": excerpt(&post.body_html, 5_000),
+                "text": excerpt(&post.body_html, REPLY),
                 "url": format!("{url}#post-{}", post.position),
                 "upvoteCount": post.score,
                 "dateCreated": date(post.created_at),
@@ -126,7 +128,7 @@ pub fn topic(state: &AppState, full: &FullTopic) -> Option<Value> {
         "interactionStatistic": likes(summary.score),
         "comment": replies.iter().take(COMMENTS).map(|post| json!({
             "@type": "Comment",
-            "text": excerpt(&post.body_html, 5_000),
+            "text": excerpt(&post.body_html, REPLY),
             "url": format!("{url}#post-{}", post.position),
             "datePublished": date(post.created_at),
             "author": person(state, &post.author),
