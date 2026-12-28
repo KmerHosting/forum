@@ -2,7 +2,7 @@
 //! in TypeScript in web/src/lib/types.ts: change both together. Nothing here holds an e-mail
 //! address, an account id or an IP address.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 #[derive(Clone, Debug, Serialize)]
@@ -40,6 +40,8 @@ pub struct Category {
     pub prefers_support: bool,
     pub docs_url: Option<String>,
     pub topic_count: i32,
+    /// The visitor follows this category. Only looked up for the category being read.
+    pub following: bool,
     pub children: Vec<Category>,
 }
 
@@ -71,7 +73,7 @@ pub struct TopicSummary {
     pub excerpt: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Reaction {
     /// like, helpful, thanks, insightful

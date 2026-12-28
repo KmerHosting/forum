@@ -74,69 +74,30 @@ begin
     where a.key = any (v_keys) and a.purpose = 'post' and a.post_id is null and a.member_id in (p_author, forum.me());
 end $$;
 
--- Last activity and first answer, from the replies everyone can read.
-create or replace function forum.refresh_topic_activity(p_topic bigint) returns void
-language sql security definer set search_path = '' as $$
-  update forum.topics t set
-    last_activity_at = coalesce(r.last_at, t.created_at),
-    last_post_member_id = r.last_member,
-    first_answer_at = r.first_answer,
-    updated_at = now()
-  from forum.topics self
-  cross join lateral (
-    select max(p.created_at) as last_at,
-           (array_agg(p.author_id order by p.position desc))[1] as last_member,
-           min(p.created_at) filter (where p.author_id <> self.author_id) as first_answer
-    from forum.posts p join forum.members m on m.id = p.author_id
-    where p.topic_id = self.id and p.position > 1 and p.state = 'published' and not m.shadow_banned
-  ) r
-  where self.id = p_topic and t.id = self.id
-$$;
-
--- A reply everyone can read has just appeared.
-create or replace function forum.note_reply(p_topic bigint, p_author bigint) returns void
-language sql security definer set search_path = '' as $$
-  update forum.topics t set
-    last_activity_at = now(), last_post_member_id = p_author, updated_at = now(),
-    first_answer_at = coalesce(t.first_answer_at, case when t.author_id <> p_author then now() end)
-  from forum.members m
-  where t.id = p_topic and m.id = p_author and not m.shadow_banned
-$$;
-
 -- Publishes, holds or deletes a post and keeps its topic in step. Checks nothing: the caller has.
 create or replace function forum.set_post_state(p_post bigint, p_state text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_post forum.posts; v_before text;
+declare v_post forum.posts;
 begin
   if p_state not in ('published', 'held', 'deleted') then raise exception 'invalid' using errcode = 'FR400'; end if;
   -- The topic first, as every other writer does.
   perform 1 from forum.topics t where t.id = (select p.topic_id from forum.posts p where p.id = p_post) for update;
   select * into v_post from forum.posts p where p.id = p_post for update;
   if v_post.id is null then raise exception 'not_found' using errcode = 'FR404'; end if;
-  v_before := v_post.state;
-  if v_before = p_state then return; end if;
+  if v_post.state = p_state then return; end if;
 
   update forum.posts p set state = p_state,
     deleted_at = case when p_state = 'deleted' then now() end,
     deleted_by = case when p_state = 'deleted' then forum.me() end
   where p.id = p_post;
 
-  if v_post.position = 1 then
-    update forum.topics t set state = p_state, updated_at = now(),
-      deleted_at = case when p_state = 'deleted' then now() end,
-      deleted_by = case when p_state = 'deleted' then forum.me() end,
-      -- A topic approved after a while starts at the top of the lists.
-      last_activity_at = case when v_before = 'held' and p_state = 'published' then now() else t.last_activity_at end
-    where t.id = v_post.topic_id and t.state <> 'merged';
-  elsif p_state = 'published' and v_before = 'held' then
-    perform forum.note_reply(v_post.topic_id, v_post.author_id);
-  else
-    if p_state <> 'published' then
-      update forum.topics t set solution_post_id = null, solved_at = null
-        where t.id = v_post.topic_id and t.solution_post_id = p_post;
-    end if;
-    perform forum.refresh_topic_activity(v_post.topic_id);
-  end if;
+  -- What depends on it (last activity, counters, an accepted answer that goes away) follows by the
+  -- triggers of 030_counters.sql.
+  update forum.topics t set updated_at = now(),
+    state = case when v_post.position = 1 then p_state else t.state end,
+    deleted_at = case when v_post.position > 1 then t.deleted_at when p_state = 'deleted' then now() end,
+    deleted_by = case when v_post.position > 1 then t.deleted_by when p_state = 'deleted' then forum.me() end
+  where t.id = v_post.topic_id and t.state <> 'merged';
 end $$;
 
 -- Writing --------------------------------------------------------------------------------------
@@ -207,11 +168,8 @@ begin
     returning id into v_post;
   perform forum.set_mentions(v_post, v_me.id, coalesce(p_mentions, '{}'));
   perform forum.link_attachments(v_post, v_me.id, p_body_html);
-  if v_state = 'held' then
-    perform forum.hold_post(v_post, p_hold);
-  else
-    perform forum.note_reply(p_topic, v_me.id);
-  end if;
+  if v_state = 'held' then perform forum.hold_post(v_post, p_hold); end if;
+  update forum.topics t set updated_at = now() where t.id = p_topic and v_state = 'published' and not v_me.shadow_banned;
   return query select v_post, v_position, v_state;
 end $$;
 
@@ -431,7 +389,7 @@ $$;
 revoke execute on function
   forum.require_writer(), forum.edit_window(smallint), forum.hold_post(bigint, text[]), forum.set_topic_tags(bigint, text[]),
   forum.set_mentions(bigint, bigint, text[]), forum.link_attachments(bigint, bigint, text),
-  forum.refresh_topic_activity(bigint), forum.note_reply(bigint, bigint), forum.set_post_state(bigint, text),
+  forum.set_post_state(bigint, text),
   forum.create_topic(text, text, text, text, text, text, text, text[], text[], bytea, text[]),
   forum.create_post(bigint, integer, text, text, text[], bytea, text[]),
   forum.edit_post(bigint, text, text[], text, text, text, text[], bytea, text[], text),

@@ -510,7 +510,7 @@ fn own_image<'a>(address: &'a str, media: &str) -> Option<OwnImage<'a>> {
     }
     let (width, extension) = file.split_once('.')?;
     let number = |text: &str| -> Option<u32> {
-        let digits = text.len() <= 4 && text.bytes().all(|b| b.is_ascii_digit());
+        let digits = text.len() <= 5 && text.bytes().all(|b| b.is_ascii_digit());
         digits.then(|| text.parse().ok())?.filter(|n| *n > 0)
     };
     let width = number(width).filter(|width| *width <= 1920)?;

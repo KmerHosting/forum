@@ -11,12 +11,20 @@ pub fn list(_state: &AppState, _context: &Context, page: &ListPage) -> Html {
     html! { h1 { (page.title) } @for topic in &page.topics { p { (topic.title) } } }
 }
 
-pub fn topic(_state: &AppState, _context: &Context, topic: &Topic) -> Html {
-    html! { h1 { (topic.summary.title) } @for post in &topic.posts { div { (crate::page::raw(post.body_html.clone())) } } }
+pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
+    html! { h1 { (topic.summary.title) } @for item in &topic.posts { (post(state, context, &topic.summary, item)) } }
+}
+
+pub fn post(_state: &AppState, _context: &Context, _topic: &TopicSummary, post: &Post) -> Html {
+    html! { article id=(format!("post-{}", post.position)) { (crate::page::raw(post.body_html.clone())) } }
 }
 
 pub fn profile(_state: &AppState, _context: &Context, page: &ProfilePage) -> Html {
-    html! { h1 { (page.profile.author.handle) } }
+    html! {
+        h1 { (page.profile.author.handle) }
+        @for topic in &page.topics { p { (topic.title) } }
+        @for reply in &page.replies { p { (reply.2) } }
+    }
 }
 
 pub fn search(_state: &AppState, _context: &Context, page: &SearchPage) -> Html {

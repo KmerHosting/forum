@@ -36,6 +36,7 @@ pub struct AppState {
     /// Notifications sent to the open tabs of a member.
     pub hub: community::Hub,
     pub limits: safety::Limits,
+    pub content: content::Engine,
     pub search: search::Engine,
 }
 
@@ -54,6 +55,7 @@ impl AppState {
             shells: Shells::load(&config.web_dist),
             hub: community::Hub::default(),
             limits: safety::Limits::default(),
+            content: content::Engine::new(&config),
             search: search::Engine::load(&config),
             config,
         }))
