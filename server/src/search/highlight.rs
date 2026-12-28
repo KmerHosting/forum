@@ -19,8 +19,11 @@ pub fn html(raw: &str, query: &str) -> String {
     let words: Vec<String> = query
         .split_whitespace()
         .map(|word| {
-            word.trim_matches(|c: char| !c.is_alphanumeric())
-                .to_lowercase()
+            // Not "everything but letters": vowel signs at the end of a word belong to it.
+            word.trim_matches(|c: char| {
+                c.is_ascii_punctuation() || "«»“”‘’¿¡…、。？！，".contains(c)
+            })
+            .to_lowercase()
         })
         .filter(|word| word.chars().count() >= 2)
         .collect();
@@ -129,9 +132,18 @@ mod tests {
 
     #[test]
     fn finds_the_query_itself() {
-        assert_eq!(html("Use <b>SSH</b> keys", "ssh"), "Use &lt;b&gt;<mark>SSH</mark>&lt;/b&gt; keys");
-        assert_eq!(html("如何设置域名解析", "域名"), "如何设置<mark>域名</mark>解析");
-        assert_eq!(html("ตั้งค่าโดเมนของฉัน", "โดเมน"), "ตั้งค่า<mark>โดเมน</mark>ของฉัน");
+        assert_eq!(
+            html("Use <b>SSH</b> keys", "ssh"),
+            "Use &lt;b&gt;<mark>SSH</mark>&lt;/b&gt; keys"
+        );
+        assert_eq!(
+            html("如何设置域名解析", "域名"),
+            "如何设置<mark>域名</mark>解析"
+        );
+        assert_eq!(
+            html("ตั้งค่าโดเมนของฉัน", "โดเมน"),
+            "ตั้งค่า<mark>โดเมน</mark>ของฉัน"
+        );
         assert_eq!(html("Nothing here", "ssh"), "Nothing here");
     }
 

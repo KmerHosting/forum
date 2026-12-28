@@ -155,7 +155,9 @@ async fn find_similar(
         return Ok(Vec::new());
     };
     safety::limit(state, context, "similar").await?;
-    let language = language.and_then(locale::normalize).unwrap_or(context.locale);
+    let language = language
+        .and_then(locale::normalize)
+        .unwrap_or(context.locale);
     let vector = state.search.embed_query(&title).await;
     let scope = Scope::default();
     let mut tx = words::begin(state, context).await?;
@@ -189,7 +191,9 @@ async fn search(State(state): State<Shared>, context: Context) -> Response {
             language: value("language"),
             status: value("status"),
             tag: None,
-            page: value("page").and_then(|page| page.parse().ok()).unwrap_or(1),
+            page: value("page")
+                .and_then(|page| page.parse().ok())
+                .unwrap_or(1),
         };
         let text = value("q").unwrap_or_default();
         let (results, page) = find(&state, &context, &text, &filters).await?;

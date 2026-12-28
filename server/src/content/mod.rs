@@ -70,6 +70,10 @@ pub fn render_plain(text: &str) -> (String, String) {
 
 /// Replaced by content/text.rs of the content part.
 pub mod text {
+    pub fn clean_line(text: &str) -> String {
+        text.split_whitespace().collect::<Vec<_>>().join(" ")
+    }
+
     pub fn escape(text: &str) -> String {
         text.replace('&', "&amp;")
             .replace('<', "&lt;")

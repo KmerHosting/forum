@@ -71,6 +71,14 @@ begin
   return v_post;
 end $$;
 
+-- Before a function that changes posts, then their topics: a category is locked before its members,
+-- in the order of create_topic, so that two requests never wait for each other.
+create or replace function forum.lock_categories(p_categories bigint[]) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from forum.categories c where c.id = any (p_categories) order by c.id for no key update;
+end $$;
+
 -- Never says who decided: the interface shows "the team".
 create or replace function forum.staff_notify(p_member bigint, p_kind text, p_topic bigint, p_post bigint, p_data jsonb) returns void
 language sql security definer set search_path = '' as $$
@@ -172,7 +180,7 @@ declare
   v_me bigint := forum.staff_require();
   v_post forum.posts := forum.lock_post(p_post);
   v_reports integer;
-  v_wake bigint[];
+  v_wake bigint[] := '{}';
   v_reason text := btrim(coalesce(p_reason, ''));
   v_state text;
 begin
@@ -181,7 +189,6 @@ begin
   end if;
   select count(*) into v_reports from forum.reports r where r.post_id = p_post and r.state = 'open';
   if v_reports = 0 then raise exception 'conflict' using errcode = 'FR409'; end if;
-  v_wake := forum.close_reports(p_post, p_state, v_me);
   v_state := v_post.state;
   if p_state = 'resolved' and p_remove then
     v_reason := forum.staff_reason(p_reason);
@@ -198,6 +205,8 @@ begin
     perform forum.set_post_state(p_post, 'published');
     v_state := 'published';
   end if;
+  -- Last: it may change the author's level, and the rows of members are locked after the categories.
+  v_wake := v_wake || forum.close_reports(p_post, p_state, v_me);
   perform forum.staff_log(case p_state when 'resolved' then 'report.resolve' else 'report.dismiss' end, 'post', p_post::text, v_reason,
     jsonb_build_object('reports', v_reports, 'state', v_post.state), jsonb_build_object('state', v_state));
   return v_wake;
@@ -399,6 +408,7 @@ begin
   select * into v_into from forum.topics t where t.id = p_into;
   if v_from.id is null or v_into.id is null then raise exception 'not_found' using errcode = 'FR404'; end if;
   if v_from.state <> 'published' or v_into.state <> 'published' then raise exception 'conflict' using errcode = 'FR409'; end if;
+  perform forum.lock_categories(array[v_from.category_id, v_into.category_id]);
   select max(p.position) into v_last from forum.posts p where p.topic_id = p_into;
   update forum.topics set first_post_id = null, solution_post_id = null where id = p_from;
   update forum.posts p set topic_id = p_into, position = v_last + n.number
@@ -450,6 +460,7 @@ begin
   end if;
   select * into v_first from forum.posts p where p.topic_id = p_topic and p.position = v_positions[1];
   if v_first.state <> 'published' then raise exception 'conflict' using errcode = 'FR409'; end if;
+  perform forum.lock_categories(array[v_topic.category_id, v_category.id]);
   insert into forum.topics (category_id, author_id, kind, title, slug, language, idea_status, created_at)
   values (v_category.id, v_first.author_id, p_kind, v_title, coalesce(p_slug, ''), v_topic.language, case when p_kind = 'idea' then 'open' end, v_first.created_at)
   returning id into v_new;
@@ -1145,7 +1156,7 @@ declare
 begin
   -- Every function of this file is closed to everyone first.
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'forum'::regnamespace and p.proname = any (
-    '{staff_require,staff_reason,staff_author,staff_post,lock_post,staff_notify,staff_target,staff_history,apply_sanctions,close_reports,posts_resubmitted,category_json,
+    '{staff_require,staff_reason,staff_author,staff_post,lock_post,lock_categories,staff_notify,staff_target,staff_history,apply_sanctions,close_reports,posts_resubmitted,category_json,
       is_count,is_level_list,is_limit,setting_is_valid,post_address,address_name,count_day,import_require}'::text[]) loop
     execute format('revoke all on function %s from public, forum_app', f);
   end loop;

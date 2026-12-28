@@ -207,8 +207,8 @@ pub async fn snippets(
         "select w.topic_id, b.body, ts_headline(forum.text_config(t.language), b.body, forum.search_query($1, $2), $5)
          from unnest($3::bigint[], $4::integer[]) w(topic_id, position)
          join forum.topics t on t.id = w.topic_id join forum.posts p on p.topic_id = w.topic_id and p.position = w.position
-         cross join lateral (select left(regexp_replace(regexp_replace(left(p.body_md, 12000), '!?\\[([^\\]]*)\\]\\([^)]*\\)', '\\1', 'g'),
-           '[*`#>|~\\\\\\ue000\\ue001]+', '', 'g'), 8000) as body) b",
+         cross join lateral (select left(regexp_replace(regexp_replace(regexp_replace(left(p.body_md, 12000), '!?\\[([^\\]]*)\\]\\([^)]*\\)', '\\1', 'g'),
+           '(^|\\n)[ \\t]*[>#]+', '\\1', 'g'), '[*`|~\\\\\\ue000\\ue001]+', '', 'g'), 8000) as body) b",
     )
     .bind(language)
     .bind(text)
@@ -220,7 +220,8 @@ pub async fn snippets(
     Ok(rows
         .into_iter()
         .map(|(topic, body, headline)| {
-            let raw = if headline.contains(START) {
+            // Without spaces, ts_headline would mark pieces of words.
+            let raw = if headline.contains(START) && !has_no_spaces(text) {
                 headline
             } else {
                 body

@@ -266,6 +266,13 @@ begin
   perform forum_test.is((select solution_post_id from forum.topics where id = v_c), null::bigint, 'the answer that left');
   perform forum_test.is((select reply_to_post_id from forum.posts where topic_id = v_new and position = 2), forum_test.post(v_new, 1), 'an answer inside the new topic');
   perform forum_test.is((select reply_to_post_id from forum.posts where topic_id = v_c and position = 5), null::bigint, 'an answer to a reply that left');
+  -- With the counters of db/030: every number is what a fresh count gives.
+  if to_regprocedure('forum.recount_topics(bigint[])') is not null then
+    perform forum_test.is((select count(*) from forum.topics t where t.id in (v_a, v_b, v_c, v_new) and t.reply_count <> (select count(*) from forum.posts p where p.topic_id = t.id and p.position > 1 and p.state = 'published')), 0::bigint, 'the replies of each topic');
+    perform forum_test.is((select count(*) from forum.members m where m.handle like 't-%' and m.post_count <> (select count(*) from forum.posts p join forum.topics t on t.id = p.topic_id and t.state = 'published' where p.author_id = m.id and p.position > 1 and p.state = 'published')), 0::bigint, 'the replies of each member');
+    perform forum_test.is((select count(*) from forum.members m where m.handle like 't-%' and m.topic_count <> (select count(*) from forum.topics t where t.author_id = m.id and t.state = 'published')), 0::bigint, 'the topics of each member');
+    perform forum_test.is((select count(*) from forum.categories c where c.slug like 't-%' and c.topic_count <> (select count(*) from forum.topics t where t.category_id = c.id and t.state = 'published')), 0::bigint, 'the topics of each category');
+  end if;
 end $$;
 
 -- 6. Administration -------------------------------------------------------------------------------

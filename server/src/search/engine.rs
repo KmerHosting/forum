@@ -294,14 +294,13 @@ async fn save(
 ) -> Result<bool, String> {
     let result = async {
         let mut tx = state.db.begin_server().await?;
-        let saved: bool =
-            sqlx::query_scalar("select forum.server_save_embedding($1, $2, $3, $4)")
-                .bind(topic)
-                .bind(model)
-                .bind(hash)
-                .bind(values)
-                .fetch_one(&mut *tx)
-                .await?;
+        let saved: bool = sqlx::query_scalar("select forum.server_save_embedding($1, $2, $3, $4)")
+            .bind(topic)
+            .bind(model)
+            .bind(hash)
+            .bind(values)
+            .fetch_one(&mut *tx)
+            .await?;
         tx.commit().await?;
         Ok(saved)
     };

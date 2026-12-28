@@ -41,10 +41,9 @@ impl Model {
         let weights = directory.join("model.safetensors");
         // SAFETY: the file is mapped while it is read. It belongs to the deployment and is
         // replaced only by a new release in another directory, never changed in place.
-        let vars = unsafe {
-            VarBuilder::from_mmaped_safetensors(&[&weights], DType::F32, &Device::Cpu)
-        }
-        .map_err(|e| format!("model.safetensors: {e}"))?;
+        let vars =
+            unsafe { VarBuilder::from_mmaped_safetensors(&[&weights], DType::F32, &Device::Cpu) }
+                .map_err(|e| format!("model.safetensors: {e}"))?;
         let network = if config["model_type"] == "xlm-roberta" {
             let config: xlm_roberta::Config =
                 serde_json::from_value(config).map_err(|e| format!("config.json: {e}"))?;
@@ -194,7 +193,10 @@ mod tests {
             assert_ne!(one, model.embed(Text::Query, "ssh to how").unwrap());
             // Longer than the network accepts: cut, not refused.
             assert_eq!(
-                model.embed(Text::Passage, &"vps ".repeat(3000)).unwrap().len(),
+                model
+                    .embed(Text::Passage, &"vps ".repeat(3000))
+                    .unwrap()
+                    .len(),
                 DIMENSIONS
             );
         }
@@ -217,7 +219,10 @@ mod tests {
         let Network::Bert(network) = &model.network else {
             panic!("a BERT was written")
         };
-        let input = Tensor::new(ids, &Device::Cpu).unwrap().unsqueeze(0).unwrap();
+        let input = Tensor::new(ids, &Device::Cpu)
+            .unwrap()
+            .unsqueeze(0)
+            .unwrap();
         let states = network
             .forward(&input, &input.zeros_like().unwrap(), None)
             .unwrap()

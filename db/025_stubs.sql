@@ -55,5 +55,5 @@ if not exists (select 1 from pg_policies where schemaname = 'forum') then
   grant select on forum.topics, forum.posts, forum.categories, forum.tags, forum.topic_tags, forum.embeddings to forum_app;
   grant select (id, handle, avatar_path, role, trust_level, reputation) on forum.members to forum_app;
 end if;
-grant execute on function forum.me(), forum.is_staff(), forum.is_admin(), forum.setting(text) to forum_app;
+grant execute on function forum.me(), forum.is_staff(), forum.is_admin(), forum.setting(text), forum.notify_post(bigint) to forum_app;
 end $do$;

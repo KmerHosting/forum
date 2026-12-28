@@ -53,10 +53,7 @@ mod tests {
     #[test]
     fn found_twice_comes_first() {
         // 3 is second in both lists, 1 and 2 are first in one only.
-        assert_eq!(
-            topics(fuse(vec![list(&[1, 3]), list(&[2, 3])])),
-            [3, 2, 1]
-        );
+        assert_eq!(topics(fuse(vec![list(&[1, 3]), list(&[2, 3])])), [3, 2, 1]);
         assert_eq!(topics(fuse(vec![list(&[5, 4])])), [5, 4]);
         assert_eq!(topics(fuse(vec![])), [0i64; 0]);
     }
