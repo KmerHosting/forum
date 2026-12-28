@@ -186,9 +186,10 @@ fn is_file_path(path: &str) -> bool {
 async fn prepare(State(state): State<Shared>, mut request: Request, next: Next) -> Response {
     let full = request.uri().path().to_string();
     let query = request.uri().query().map(str::to_string);
-    if full.len() > 1 && full.ends_with('/') {
-        // One leading slash only: "//host" would leave the site.
-        let target = format!("/{}", full.trim_matches('/'));
+    if full.len() > 1 && (full.ends_with('/') || full.contains("//")) {
+        // One slash at a time: "//host", alone or after "/en", would leave the site.
+        let parts: Vec<&str> = full.split('/').filter(|part| !part.is_empty()).collect();
+        let target = format!("/{}", parts.join("/"));
         return redirect(
             StatusCode::PERMANENT_REDIRECT,
             &with_query(&target, query.as_deref()),
@@ -341,6 +342,10 @@ fn finish(state: &AppState, context: &Context, mut response: Response) -> Respon
         dash = state.config.dash_origin,
     );
     let headers = response.headers_mut();
+    // An answer of the API may be personal: nobody keeps it unless it says so itself.
+    if context.path.starts_with("/api/") && !headers.contains_key(CACHE_CONTROL) {
+        headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    }
     let mut set = |name: &'static str, value: &str| {
         if let Ok(value) = HeaderValue::from_str(value) {
             headers.insert(HeaderName::from_static(name), value);

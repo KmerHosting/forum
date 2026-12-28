@@ -93,6 +93,7 @@ fn reply(body: &str) -> Submission<'_> {
     Submission {
         action: "reply",
         title: None,
+        tags: &[],
         body_md: body,
         captcha: None,
         honeypot: None,
@@ -223,6 +224,78 @@ async fn refuses_with_a_reason() {
     assert_eq!(
         (links.code, &links.data["max"]),
         ("too_many_links", &json!(3))
+    );
+}
+
+/// What the interface shows counts, not how it was typed.
+#[tokio::test]
+async fn nothing_is_hidden_by_its_markup() {
+    let Some(site) = site(&[("MEDIA_PUBLIC_URL", "https://media.test/forum-media")]).await else {
+        return;
+    };
+    let member = context(&site, 1, 2).await;
+    async fn check(site: &Site, member: &Context, submission: Submission<'_>) -> &'static str {
+        code(safety::check(&site.state, member, submission).await)
+    }
+    let links = "https://a.example https://b.example https://c.example https://d.example";
+    for text in [format!("\\`{links}\\`"), format!("- a\n  ```\n{links}")] {
+        assert_eq!(
+            check(&site, &member, reply(&text)).await,
+            "too_many_links",
+            "{text}"
+        );
+    }
+    let titled = Submission {
+        action: "topic",
+        title: Some("```title"),
+        ..reply(links)
+    };
+    assert_eq!(check(&site, &member, titled).await, "too_many_links");
+    // The usual way to pass a review: the first text was harmless.
+    let new = context(&site, 1, 1).await;
+    let edit = Submission {
+        action: "edit",
+        ..reply("\\`https://a.example\\`")
+    };
+    let verdict = safety::check(&site.state, &new, edit).await.unwrap();
+    assert_eq!(verdict.hold, ["first_posts"]);
+    // The member's own images are not links.
+    let image = "![](https://media.test/forum-media/0b0e7a52-6a0e-4a57-9a0e-2f6f6f0a1b2c/640.webp#640x480)\n\n";
+    assert_eq!(
+        check(&site, &member, reply(&image.repeat(5))).await,
+        "published"
+    );
+
+    let word: String = (0..12)
+        .map(|_| char::from(b'g' + rand::random::<u8>() % 14))
+        .collect();
+    sqlx::query(
+        "insert into forum.word_rules (pattern, match, action) values ($1, 'word', 'block')",
+    )
+    .bind(&word)
+    .execute(&site.admin)
+    .await
+    .unwrap();
+    site.state.limits.refresh();
+    let (a, b) = word.split_at(5);
+    for text in [format!("{a}**{b}** x"), format!("{a}&ZeroWidthSpace;{b}")] {
+        assert_eq!(
+            check(&site, &member, reply(&text)).await,
+            "word_blocked",
+            "{text}"
+        );
+    }
+    let tags = [word];
+    let tagged = Submission {
+        action: "topic",
+        title: Some("A harmless title"),
+        tags: &tags,
+        ..reply("A harmless text")
+    };
+    assert_eq!(check(&site, &member, tagged).await, "word_blocked");
+    assert_eq!(
+        check(&site, &member, reply("4111 1111 **1111** 1111")).await,
+        "private_data"
     );
 }
 

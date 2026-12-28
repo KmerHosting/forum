@@ -373,5 +373,44 @@ do $$ begin
   perform forum_test.is(forum_test.try('select forum.server_import_author(''x'', ''y'', now())'), 'not_allowed', 'the import when it is closed');
   perform forum_test.is(forum_test.try('select forum.server_import_finish()'), 'not_allowed', 'the end of the import when it is closed');
 end $$;
+-- 10. What a suspension, a moderator and a shadow ban do not reach ----------------------------------
+do $$
+declare
+  v_topic bigint := forum_test.topic('t-ann', 'Written by a member', 1); v_boss bigint := forum_test.topic('t-boss', 'Written by an administrator', 0);
+  v_own bigint := forum_test.topic('t-mod', 'Written by a moderator', 0); v_held bigint := forum_test.topic('t-ann', 'Waits for a review', 0, 'held'); v_account uuid;
+begin
+  insert into forum.rules_acceptances (member_id, version) select id, (forum.setting('rules_version') #>> '{}')::integer from forum.members where handle like 't-%' on conflict do nothing;
+  -- Suspended, a moderator reads what a member reads and leaves no line in the log.
+  update forum.members set state = 'suspended' where handle = 't-mod2';
+  perform forum_test.act('t-mod2');
+  perform forum_test.is(forum_test.sees('to_jsonb(forum.is_staff())'), 'false', 'a suspended moderator is not staff');
+  perform forum_test.is(forum_test.sees(format('to_jsonb((select count(*) from forum.topics where id = %s))', v_held)), '0', 'a suspended moderator sees no held topic');
+  perform forum_test.is(forum_test.sees('to_jsonb((select count(*) from forum.staff_audit_log))'), '0', 'nor the audit log');
+  update forum.members set state = 'active' where handle = 't-mod2';
+  perform forum_test.is(forum_test.sees(format('to_jsonb((select count(*) from forum.topics where id = %s))', v_held)), '1', 'an active one does');
+
+  -- Nobody closes a report about themselves, unless they are the administrator.
+  insert into forum.reports (reporter_id, post_id, reason) select m.id, p, 'abuse' from forum.members m, unnest(array[forum_test.post(v_own, 1), forum_test.post(v_boss, 1)]) p where m.handle = 't-ann';
+  perform forum_test.act('t-mod'), forum_test.is(forum_test.try(format('select forum.staff_handle_reports(%s, ''dismissed'', false, '''')', forum_test.post(v_own, 1))), 'own_content', 'a moderator dismisses a report about themselves');
+  perform forum_test.act('t-boss'), forum_test.is(forum_test.try(format('select forum.staff_handle_reports(%s, ''dismissed'', false, '''')', forum_test.post(v_boss, 1))), 'ok', 'an administrator may be alone');
+
+  -- A moderator corrects a member's text, never an administrator's.
+  perform forum_test.act('t-mod');
+  perform forum_test.is(forum_test.try(format('select forum.edit_post(%s, null, null, ''fr'', ''new'', ''<p>new</p>'', null, null, null)', forum_test.post(v_topic, 1))), 'ok', 'editing a member');
+  perform forum_test.is((select after ->> 'language' from forum.staff_audit_log where action = 'post.edit' order by id desc limit 1), 'fr', 'the log has the new language');
+  perform forum_test.is(forum_test.try(format('select forum.edit_post(%s, null, null, null, ''new'', ''<p>new</p>'', null, null, null)', forum_test.post(v_boss, 1))), 'not_allowed', 'a moderator writes for an administrator');
+  perform forum_test.act('t-boss2'), forum_test.is(forum_test.try(format('select forum.edit_post(%s, null, null, null, ''new'', ''<p>new</p>'', null, null, null)', forum_test.post(v_boss, 1))), 'ok', 'an administrator edits another');
+
+  -- The e-mail summary says nothing of someone shadow banned since.
+  select m.account_id into v_account from forum.members m where m.handle = 't-ann';
+  insert into public.dashboard_users (id, email, email_verified_at) values (v_account, 't-ann@example.test', now());
+  insert into forum.member_preferences (member_id, digest, last_digest_at) select id, 'daily', now() - interval '2 days' from forum.members where handle = 't-ann';
+  delete from forum.notifications where member_id = (select id from forum.members where handle = 't-ann');
+  insert into forum.notifications (member_id, kind, actor_id, topic_id, post_id)
+    select a.id, 'reply', b.id, v_topic, forum_test.post(v_topic, 2) from forum.members a, forum.members b where a.handle = 't-ann' and b.handle = 't-bob';
+  perform forum_test.is((select count(*) from forum.server_digest_due(0, 200) where account_id = v_account), 1::bigint, 'a summary is due');
+  insert into forum.sanctions (member_id, kind, reason) select id, 'shadow_ban', 'Advertising' from forum.members where handle = 't-bob';
+  perform forum_test.is((select count(*) from forum.server_digest_due(0, 200) where account_id = v_account), 0::bigint, 'nothing to say once the author is shadow banned');
+end $$;
 rollback;
 \echo moderation: ok

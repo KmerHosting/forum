@@ -40,6 +40,11 @@ pub struct Config {
 }
 
 impl Config {
+    /// Where the forum's images are served, without the last slash.
+    pub fn media_base(&self) -> &str {
+        self.media_public_url.as_deref().unwrap_or("/media")
+    }
+
     pub fn from_env() -> Result<Self, Error> {
         Self::from_lookup(|name| std::env::var(name).ok())
     }

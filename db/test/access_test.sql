@@ -204,8 +204,8 @@ end $$;
 set role postgres;
 select test.equal('no function for everyone', (select string_agg(p.proname, ', ') from pg_proc p cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
   where p.pronamespace = 'forum'::regnamespace and a.grantee = 0 and a.privilege_type = 'EXECUTE'), null);
-select test.equal('every privileged function fixes its search path', (select string_agg(p.proname, ', ') from pg_proc p
-  where p.pronamespace = 'forum'::regnamespace and p.prosecdef and not coalesce(p.proconfig @> array['search_path=""'], false)), null);
+select test.equal('every function fixes its search path, temporary objects last', (select string_agg(p.proname, ', ') from pg_proc p
+  where p.pronamespace = 'forum'::regnamespace and not coalesce(p.proconfig @> array['search_path=pg_catalog, pg_temp'], false)), null);
 select test.equal('internal functions stay internal', (select string_agg(p.proname, ', ') from pg_proc p
   where p.pronamespace = 'forum'::regnamespace and has_function_privilege('forum_app', p.oid, 'execute') and p.proname in
     ('set_post_state', 'apply_sanctions', 'give_points', 'notify', 'notify_appreciation', 'award_badges', 'recount_all', 'recount_posts', 'recount_topics', 'recount_members',

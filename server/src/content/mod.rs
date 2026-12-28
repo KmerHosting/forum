@@ -37,7 +37,7 @@ pub struct Engine {
     pub views: cache::Views,
     pub media: media::MediaStore,
     pub cards: og::Cards,
-    /// Images being decoded at the same time.
+    /// One image at a time: a large one takes several hundred megabytes for a second.
     pub uploads: Arc<Semaphore>,
     /// Texts being rendered at the same time: colouring code takes a processor for a while.
     pub rendering: Arc<Semaphore>,
@@ -50,7 +50,7 @@ impl Engine {
             views: cache::Views::default(),
             media: media::MediaStore::new(config),
             cards: og::Cards::default(),
-            uploads: Arc::new(Semaphore::new(2)),
+            uploads: Arc::new(Semaphore::new(1)),
             rendering: Arc::new(Semaphore::new(2)),
         }
     }

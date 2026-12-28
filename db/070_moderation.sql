@@ -169,6 +169,8 @@ begin
   if p_state is null or p_state not in ('resolved', 'dismissed') or char_length(v_reason) > 1000 or (p_state = 'dismissed' and p_remove) then
     raise exception 'invalid' using errcode = 'FR400';
   end if;
+  -- As for a review: a moderator does not judge their own post. An administrator may be alone.
+  if v_post.author_id = v_me and not forum.is_admin() then raise exception 'own_content' using errcode = 'FR403'; end if;
   select count(*) into v_reports from forum.reports r where r.post_id = p_post and r.state = 'open';
   if v_reports = 0 then raise exception 'conflict' using errcode = 'FR409'; end if;
   v_state := v_post.state;

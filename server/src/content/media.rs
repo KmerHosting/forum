@@ -28,6 +28,9 @@ use crate::safety::signed::{Media, call_media};
 pub const MAX_BYTES: usize = 8 * 1024 * 1024;
 const MAX_PIXELS: u64 = 40_000_000;
 const MAX_SIDE: u32 = 12_000;
+/// Of one image in memory: every pixel with four bytes. A picture of 16 bits per colour is refused
+/// from half the pixels on, where it would take twice that.
+const MAX_DECODED: u64 = 4 * MAX_PIXELS;
 const WIDTHS: [u32; 3] = [640, 1280, 1920];
 const AVATAR_WIDTHS: [u32; 2] = [96, 256];
 const JPEG_QUALITY: u8 = 82;
@@ -147,7 +150,11 @@ fn decode(bytes: &[u8]) -> Result<(DynamicImage, ImageFormat), ApiError> {
     reader.limits(limits);
     let mut decoder = reader.into_decoder().map_err(unreadable)?;
     let (width, height) = decoder.dimensions();
-    if width == 0 || height == 0 || u64::from(width) * u64::from(height) > MAX_PIXELS {
+    if width == 0
+        || height == 0
+        || u64::from(width) * u64::from(height) > MAX_PIXELS
+        || decoder.total_bytes() > MAX_DECODED
+    {
         return Err(ApiError::bad_request("image_too_large"));
     }
     let orientation = decoder.orientation().map_err(unreadable)?;
@@ -590,26 +597,45 @@ mod tests {
         assert_eq!(refused(&cut), Some("image_not_supported"));
     }
 
+    /// Writes another size in the header of a PNG.
+    fn announce(png: &mut [u8], width: u32, height: u32) {
+        png[16..20].copy_from_slice(&width.to_be_bytes());
+        png[20..24].copy_from_slice(&height.to_be_bytes());
+        let mut crc = !0u32;
+        for byte in &png[12..29] {
+            crc ^= u32::from(*byte);
+            for _ in 0..8 {
+                crc = (crc >> 1) ^ (0xedb8_8320 & (0u32.wrapping_sub(crc & 1)));
+            }
+        }
+        png[29..33].copy_from_slice(&(!crc).to_be_bytes());
+    }
+
     /// A few bytes that announce a huge image: refused from the header alone.
     #[test]
     fn huge_images_are_refused_before_decoding() {
         let mut png = encoded(photo(10, 10), ImageFormat::Png);
         for (width, height) in [(11_000u32, 11_000u32), (60_000, 10), (10, 60_000)] {
-            png[16..20].copy_from_slice(&width.to_be_bytes());
-            png[20..24].copy_from_slice(&height.to_be_bytes());
-            let mut crc = !0u32;
-            for byte in &png[12..29] {
-                crc ^= u32::from(*byte);
-                for _ in 0..8 {
-                    crc = (crc >> 1) ^ (0xedb8_8320 & (0u32.wrapping_sub(crc & 1)));
-                }
-            }
-            png[29..33].copy_from_slice(&(!crc).to_be_bytes());
+            announce(&mut png, width, height);
             assert_eq!(
                 prepare(&png).err().map(|error| error.code),
                 Some("image_too_large"),
                 "{width}x{height}"
             );
+        }
+    }
+
+    /// Eight bytes for a pixel: a file of a few hundred kilobytes would take the memory of the server.
+    #[test]
+    fn deep_colours_count_twice() {
+        let small = image::ImageBuffer::<Rgba<u16>, _>::new(10, 10);
+        let mut png = encoded(small, ImageFormat::Png);
+        for (side, expected) in [
+            (4_400u32, "image_not_supported"),
+            (4_500, "image_too_large"),
+        ] {
+            announce(&mut png, side, side);
+            assert_eq!(prepare(&png).err().map(|error| error.code), Some(expected));
         }
     }
 

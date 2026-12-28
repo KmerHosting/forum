@@ -133,11 +133,7 @@ pub async fn render(
     // The connection goes back before the wait for a processor.
     drop(tx);
     let origin = state.config.origin.clone();
-    let media = state
-        .config
-        .media_public_url
-        .clone()
-        .unwrap_or_else(|| "/media".into());
+    let media = state.config.media_base().to_string();
     let permit = tokio::time::timeout(
         Duration::from_secs(10),
         state.content.rendering.clone().acquire_owned(),
@@ -244,6 +240,7 @@ pub async fn create_topic(
             Submission {
                 action: "topic",
                 title: Some(&title),
+                tags: &tags,
                 body_md: &body,
                 captcha: typed.captcha.as_deref(),
                 honeypot: typed.website.as_deref(),
@@ -326,6 +323,7 @@ pub async fn create_post(
             Submission {
                 action: "reply",
                 title: None,
+                tags: &[],
                 body_md: &body,
                 captcha: typed.captcha.as_deref(),
                 honeypot: typed.website.as_deref(),
@@ -434,6 +432,7 @@ pub async fn edit_post(
                 Submission {
                     action: "edit",
                     title: title.as_deref(),
+                    tags: tags.as_deref().unwrap_or_default(),
                     body_md: body.as_deref().unwrap_or(&before.body),
                     captcha: None,
                     honeypot: None,
@@ -445,6 +444,9 @@ pub async fn edit_post(
             hash = Some(verdict.content_hash);
         } else {
             safety::limit(&state, &context, "edit").await?;
+            if let Some(tags) = &tags {
+                safety::check_text(&state, &context, &tags.join("\n")).await?;
+            }
         }
         let rendered = match &body {
             // The links count as the author's, whoever corrects the text.

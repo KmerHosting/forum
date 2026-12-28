@@ -12,5 +12,17 @@ begin
   end loop;
 end $$;
 
+-- With an empty search_path Postgres looks for types and tables in the caller's temporary schema
+-- first: a type named "text" created there would run its own checks with the rights of the function's
+-- owner. Named last, that schema is never used.
+do $$
+declare
+  f regprocedure;
+begin
+  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'forum'::regnamespace and p.prokind = 'f' loop
+    execute format('alter function %s set search_path = pg_catalog, pg_temp', f);
+  end loop;
+end $$;
+
 revoke all on all tables in schema forum from public;
 revoke all on all functions in schema forum from public;
