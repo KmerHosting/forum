@@ -40,6 +40,8 @@ pub struct Category {
     pub prefers_support: bool,
     pub docs_url: Option<String>,
     pub topic_count: i32,
+    /// The visitor follows this category. Only looked up for the category being read.
+    pub following: bool,
     pub children: Vec<Category>,
 }
 

@@ -2,7 +2,6 @@
 import '@fontsource-variable/google-sans-flex/index.css'
 import '@fontsource-variable/roboto-mono/index.css'
 import './fonts.css'
-import 'flag-icons/css/flag-icons.min.css'
 import './globals.scss'
 import './smooth-ui.scss'
 import './forum.scss'

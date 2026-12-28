@@ -1,18 +1,57 @@
 // Carbon with the KmerHosting tokens. Raw colours live only in _brand.scss.
+// Only the Carbon components the forum uses: the whole library is more than a megabyte of rules.
 @use 'carbon-fonts';
-@use '@carbon/styles';
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/type' as type;
 @use '@carbon/styles/scss/theme' as carbon-theme;
 @use '@carbon/styles/scss/themes' as carbon-themes;
+@use '@carbon/styles/scss/layer';
+@use '@carbon/styles/scss/layout';
+@use '@carbon/styles/scss/components/accordion';
+@use '@carbon/styles/scss/components/button';
+@use '@carbon/styles/scss/components/checkbox';
+@use '@carbon/styles/scss/components/combo-box';
+@use '@carbon/styles/scss/components/content-switcher';
+@use '@carbon/styles/scss/components/copy-button';
+@use '@carbon/styles/scss/components/data-table';
+@use '@carbon/styles/scss/components/dropdown';
+@use '@carbon/styles/scss/components/form';
+@use '@carbon/styles/scss/components/inline-loading';
+@use '@carbon/styles/scss/components/link';
+@use '@carbon/styles/scss/components/list-box';
+@use '@carbon/styles/scss/components/loading';
+@use '@carbon/styles/scss/components/modal';
+@use '@carbon/styles/scss/components/notification';
+@use '@carbon/styles/scss/components/number-input';
+@use '@carbon/styles/scss/components/overflow-menu';
+@use '@carbon/styles/scss/components/popover';
+@use '@carbon/styles/scss/components/progress-bar';
+@use '@carbon/styles/scss/components/search';
+@use '@carbon/styles/scss/components/select';
+@use '@carbon/styles/scss/components/skeleton-styles';
+@use '@carbon/styles/scss/components/structured-list';
+@use '@carbon/styles/scss/components/tabs';
+@use '@carbon/styles/scss/components/tag';
+@use '@carbon/styles/scss/components/text-area';
+@use '@carbon/styles/scss/components/text-input';
+@use '@carbon/styles/scss/components/tile';
+@use '@carbon/styles/scss/components/toggle';
+@use '@carbon/styles/scss/components/tooltip';
 @use 'brand';
+
+@include type.reset;
 
 :root {
   @include carbon-theme.theme(carbon-themes.$white);
   @include brand.tokens(brand.$light);
+  @include brand.code-tokens(brand.$code-light);
+  --kf-shadow: #{brand.$shadow};
   color-scheme: light;
 }
 
 :root[data-carbon-theme='g100'] {
   @include carbon-theme.theme(carbon-themes.$g100);
   @include brand.tokens(brand.$dark);
+  @include brand.code-tokens(brand.$code-dark);
   color-scheme: dark;
 }

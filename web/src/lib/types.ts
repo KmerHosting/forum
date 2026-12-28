@@ -9,7 +9,7 @@ export type Author = { handle: string; avatar: string | null; role: Role; trustL
 export type CategoryRef = { slug: string; name: string; icon: string }
 export type Category = CategoryRef & {
   description: string; parent: string | null; topicKinds: Kind[]; canPost: boolean
-  prefersSupport: boolean; docsUrl: string | null; topicCount: number; children: Category[]
+  prefersSupport: boolean; docsUrl: string | null; topicCount: number; following: boolean; children: Category[]
 }
 export type TopicSummary = {
   id: number; slug: string; title: string; kind: Kind; language: string

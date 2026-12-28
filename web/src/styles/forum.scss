@@ -1,1 +1,13 @@
-// The forum's own layout.
+// The forum's own layout, one partial per part of the interface. Colours come from Carbon's tokens,
+// sizes in rem, logical properties only: the same rules serve right-to-left languages.
+@use 'forum/page';
+@use 'forum/controls';
+@use 'forum/header';
+@use 'forum/footer';
+@use 'forum/lists';
+@use 'forum/topic';
+@use 'forum/prose';
+@use 'forum/code';
+@use 'forum/editor';
+@use 'forum/member';
+@use 'forum/flags';
