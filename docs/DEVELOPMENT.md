@@ -57,7 +57,7 @@ dimensions (`deploy/fetch-search-model.sh`). The tests use a tiny model with ran
 | `bun run test:translations` | Every text in every language, with its placeholders (`--allow-missing` while translating) |
 | `bun run typecheck`, `bun run test`, `bun run build` | |
 | `cd server && cargo fmt --check && cargo clippy --all-targets -- -D warnings` | |
-| `db/test/reset.sh forum_t && cd server && FORUM_TEST_DB=forum_t cargo test` | Server; without the variable, tests that need the database are skipped |
+| `scripts/test-server.sh` | Server, with a new database for each test file; `cargo test` alone skips the tests that need one |
 | `db/test/run.sh forum_rules` | The database's rules, for a visitor, a member, a moderator, an administrator and a banned member |
 | `functions/test.sh ../kmerhosting-supabase` | The Edge Functions, next to the shared files they use |
 | `sudo deploy/test/run.sh` | Settings list, systemd units, the release script in a temporary root, the nginx site |

@@ -112,11 +112,7 @@ jobs:
         run: db/test/run.sh forum_rules
 
       - name: Tests
-        run: |
-          set -Eeuo pipefail
-          db/test/reset.sh forum_ci
-          cd server
-          FORUM_TEST_DB=forum_ci cargo test --locked
+        run: scripts/test-server.sh forum_ci
 
       - name: Fetch the web build
         uses: actions/download-artifact@v4
