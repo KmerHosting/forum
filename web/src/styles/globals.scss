@@ -1,0 +1,18 @@
+// Carbon with the KmerHosting tokens. Raw colours live only in _brand.scss.
+@use 'carbon-fonts';
+@use '@carbon/styles';
+@use '@carbon/styles/scss/theme' as carbon-theme;
+@use '@carbon/styles/scss/themes' as carbon-themes;
+@use 'brand';
+
+:root {
+  @include carbon-theme.theme(carbon-themes.$white);
+  @include brand.tokens(brand.$light);
+  color-scheme: light;
+}
+
+:root[data-carbon-theme='g100'] {
+  @include carbon-theme.theme(carbon-themes.$g100);
+  @include brand.tokens(brand.$dark);
+  color-scheme: dark;
+}

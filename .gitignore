@@ -1,9 +1,7 @@
+target/
 node_modules/
-.next/
-data/
-.env*
-!.env.example
-*.sqlite
-*.sqlite-shm
-*.sqlite-wal
-*.tsbuildinfo
+web/dist/
+web/.ssr/
+.env
+*.tar.gz
+*.sha256
