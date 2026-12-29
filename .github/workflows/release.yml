@@ -29,8 +29,9 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      # v1.0.0 is the version this code starts with (.release-please-manifest.json, CHANGELOG.md):
-      # Release Please works from it, so it is published here, once, when it does not exist yet.
+      # Release Please works from the last published release. The first 1.x versions were installed from an
+      # archive built by hand, so the version of version.txt is published here, once, while no 1.x
+      # release exists.
       - name: Check out
         uses: actions/checkout@v5
         with:
@@ -44,13 +45,13 @@ jobs:
           COMMIT: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -Eeuo pipefail
-          [[ "$(cat version.txt)" == 1.0.0 ]] || exit 0
           tags="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
-          ! grep -qx v1.0.0 <<<"$tags" || exit 0
+          ! grep -qE '^v[1-9]' <<<"$tags" || exit 0
+          tag="v$(cat version.txt)"
           notes="$(mktemp)"
-          sed -n '/^## 1\.0\.0/,$p' CHANGELOG.md | tail -n +2 > "$notes"
-          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title v1.0.0 --notes-file "$notes"
-          { echo "release_created=true"; echo "tag_name=v1.0.0"; } >> "$GITHUB_OUTPUT"
+          sed -n '/^## /,$p' CHANGELOG.md > "$notes"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$tag" --notes-file "$notes"
+          { echo "release_created=true"; echo "tag_name=$tag"; } >> "$GITHUB_OUTPUT"
 
       - name: Prepare or publish release
         id: release

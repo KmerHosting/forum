@@ -31,7 +31,7 @@ in one shell (some variables are used again later), unless a step says otherwise
 | The database password of the role `postgres`, or a person with access to the SQL editor | step 4 | |
 | A Cloudflare Turnstile widget for `forum.kmerhosting.com` (Cloudflare dashboard > Turnstile > Add widget, mode Managed) | without its two keys, new members cannot post | free |
 | Release of the dashboard with the page `/forum/sign-in/` | step 5; nobody can sign in without it | |
-| Merge of `rewrite` into `main`, after step 1 | releases are made from `main` | GitHub Actions minutes: a private repository uses the plan's included minutes, then they are billed. Step 2 has a way without Actions |
+| Merge of `rewrite` into `main`, after step 1 | releases are made from `main` | none: GitHub Actions is free for a public repository. Step 2 also has a way without Actions |
 | Someone who reads the review queue every day | the first two posts of each new member wait for a yes | their time |
 
 Not used, because each would cost more: a Supabase branch, the IPv4 add-on of the database (the pooler
@@ -84,20 +84,15 @@ the previous application.
 binary, the interface, the SQL, `deploy/` and this file. No compiler, bun or Node on this server.
 
 **A. From the GitHub release.** After the merge, once CI has passed, the Release workflow publishes
-`v1.0.0` and attaches the two files. The repository is private, so the download needs a token: a
-fine-grained one (GitHub > Settings > Developer settings), for `KmerHosting/forum` only, permission
-Contents: read-only.
+the version of `version.txt` and attaches the two files. The repository is public: no token.
 
 ```sh
-install -d -m 0755 /etc/kmerhosting
-(umask 077; cat > /etc/kmerhosting/forum.github-token)      # paste the token, Enter, Ctrl+D
+install -d -m 0700 /root/forum-release && cd /root/forum-release
+base=https://github.com/KmerHosting/forum/releases/latest/download/kmerhosting-forum-x86_64-linux.tar.gz
+curl -fsSLO "$base" && curl -fsSLO "$base.sha256"
 ```
 
-Download the two files from the release page, or with `gh release download v1.0.0 --repo KmerHosting/forum`
-on a machine that is signed in, and copy them to `/root/forum-release/`.
-
-**B. Without GitHub Actions** (the hosted runners did not start for private repositories at the last
-try, 2026-12-20). On a build machine, not on this server, with bun 1.4, Rust 1.94 or newer with the target
+**B. Without GitHub Actions.** On a build machine, not on this server, with bun 1.4, Rust 1.94 or newer with the target
 `x86_64-unknown-linux-musl`, and musl-tools:
 
 ```sh
@@ -108,7 +103,7 @@ scp release/kmerhosting-forum-x86_64-linux.tar.gz* root@SERVER:/root/forum-relea
 ```
 
 To publish it too, from the same commit of `main`:
-`gh release create v1.0.0 release/kmerhosting-forum-x86_64-linux.tar.gz release/kmerhosting-forum-x86_64-linux.tar.gz.sha256 --title v1.0.0 --notes-file CHANGELOG.md`.
+`gh release create vX.Y.Z release/kmerhosting-forum-x86_64-linux.tar.gz release/kmerhosting-forum-x86_64-linux.tar.gz.sha256 --title vX.Y.Z --notes-file CHANGELOG.md`.
 
 **Then, on the server:**
 
@@ -133,7 +128,6 @@ a chat, an issue or a command line that is kept in a log.
 | `FORUM_IP_HASH_KEY` | `openssl rand -hex 32` | `forum.env` only. Keep it: another value forgets the bans by address |
 | password of `forum_app` | `deploy/database-password.sh` (step 4) | `DATABASE_URL` in `forum.env` only |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | the Turnstile widget | `forum.env` only |
-| GitHub token | GitHub (step 2) | `/etc/kmerhosting/forum.github-token` |
 
 ```sh
 install -d -m 0755 /etc/forum.kmerhosting.com
@@ -273,14 +267,14 @@ install -m 0644 $F/deploy/forum.kmerhosting.com.release.env /etc/kmerhosting/
 install -m 0644 $F/deploy/systemd/kmerhosting-forum.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable kmerhosting-forum
 
-# The archive of step 2, already on this server (no token used) ...
+# The archive of step 2, already on this server ...
 kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env /root/forum-release/kmerhosting-forum-x86_64-linux.tar.gz
-# ... or the GitHub release, with the token of step 2:
-# kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env v1.0.0
+# ... or the latest GitHub release:
+# kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env
 ```
 
-The script is the one of the other services with two additions, so it has its own name:
-`kh-release-deploy` cannot read a private repository, and is left as it is. It checks the SHA-256,
+The script is the one of the other services with additions (a local archive, a safer way back when a
+restart fails), so it has its own name; `kh-release-deploy` is left as it is. It checks the SHA-256,
 unpacks into `releases/`, points `current` at it, restarts the service and asks `/api/health`. If that
 fails it goes back to the release before; the first time there is none, so read
 `journalctl -u kmerhosting-forum -n 50 --no-pager`.
@@ -428,7 +422,7 @@ The unit allows 2 GB; if the model is killed for memory, empty the variable and 
 By hand, one of:
 
 ```sh
-kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env vX.Y.Z                 # GitHub, with the token
+kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env vX.Y.Z                 # GitHub
 kh-forum-release-deploy /etc/kmerhosting/forum.kmerhosting.com.release.env /root/<archive>.tar.gz  # a local archive, its .sha256 next to it
 ```
 

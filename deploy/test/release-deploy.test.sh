@@ -28,7 +28,7 @@ free_port() { python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.
 port="$(free_port)"; hub="$(free_port)"
 
 # The settings of production, in the temporary root.
-sed -e "s#/var/lib/forum.kmerhosting.com#$T/var#; s#127.0.0.1:28792#127.0.0.1:$port#; s#^KH_TOKEN_FILE=.*#KH_TOKEN_FILE=$T/etc/token#" \
+sed -e "s#/var/lib/forum.kmerhosting.com#$T/var#; s#127.0.0.1:28792#127.0.0.1:$port#" \
   "$root/deploy/forum.kmerhosting.com.release.env" > "$T/etc/forum.release.env"
 echo "KH_HEALTH_TRIES=4" >> "$T/etc/forum.release.env"
 
@@ -67,7 +67,7 @@ SERVER
   tar -C "$stage" -czf "$dir/$asset" .
   (cd "$dir" && sha256sum "$asset" > "$asset.sha256")
 }
-deploy() { PATH="$T/bin:$PATH" KH_LOCK_DIR="$T/run" KH_GITHUB_API="http://127.0.0.1:$hub" bash "$script" "$T/etc/forum.release.env" "$@" > "$T/out" 2>&1; }
+deploy() { PATH="$T/bin:$PATH" KH_LOCK_DIR="$T/run" KH_GITHUB="http://127.0.0.1:$hub" KH_GITHUB_API="http://127.0.0.1:$hub" bash "$script" "$T/etc/forum.release.env" "$@" > "$T/out" 2>&1; }
 live() { basename "$(readlink -f "$T/var/current")"; }
 answer() { curl -fs --max-time 3 "http://127.0.0.1:$port/api/health"; }
 
@@ -100,9 +100,10 @@ rm "$T/builds/changed/$asset.sha256"
 if deploy "$T/builds/changed/$asset"; then fail "an archive without its checksum was accepted"; fi
 ok "a changed archive, or one without its checksum, is refused"
 
-# --- a private repository ---
+# --- releases on GitHub, public then private ---
 token="github_pat_TESTONLY$(openssl rand -hex 8)"
 (umask 077; printf '%s\n' "$token" > "$T/etc/token")
+make v1.0.3 v1.0.3 99999999999999999999 good
 make v1.1.0 v1.1.0 dddddddddddddddddddd good
 cat > "$T/run/hub.py" <<'HUB'
 import http.server, json, os, sys
@@ -113,11 +114,16 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(code)
         for k, v in headers.items(): self.send_header(k, v)
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def do_HEAD(self): self.do_GET()
     def do_GET(self):
         auth = self.headers.get("Authorization")
         if self.path.startswith("/files/"):
             open(log, "a").write("token sent to the file host\n" if auth else "file\n")
             return self.reply(200, open(os.path.join(builds, self.path[7:]), "rb").read())
+        web = "/KmerHosting/forum/releases/"
+        if self.path == web + "latest": return self.reply(302, Location=web + "tag/v1.0.3")
+        if self.path == web + "tag/v1.0.3": return self.reply(200)
+        if self.path.startswith(web + "download/v1.0.3/"): return self.reply(302, Location="/files/v1.0.3/" + self.path.rsplit("/", 1)[1])
         if auth != "Bearer " + token: return self.reply(404, b"{}")
         prefix = "/repos/KmerHosting/forum/releases/"
         rest = self.path[len(prefix):] if self.path.startswith(prefix) else ""
@@ -134,6 +140,11 @@ http.server.ThreadingHTTPServer(("", port), H).serve_forever()
 HUB
 python3 -I "$T/run/hub.py" "$hub" "$T/builds" "$token" "$T/run/hub.log" "$asset" & echo $! > "$T/run/hub.pid"
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$hub/" && break; sleep 0.1; done
+deploy || fail "the latest release of a public repository"
+[[ "$(live)" == v1.0.3 && "$(answer)" == v1.0.3* ]] || fail "v1.0.3 is not live"
+if deploy v1.0.9; then grep -q 'nothing changed' "$T/out" || fail "an unknown public release changed something"; fi
+ok "the latest release of a public repository is installed without a token"
+echo "KH_TOKEN_FILE=$T/etc/token" >> "$T/etc/forum.release.env"
 deploy || fail "the latest release of a private repository"
 [[ "$(live)" == v1.1.0 && "$(answer)" == v1.1.0* ]] || fail "v1.1.0 is not live"
 ok "the latest release of a private repository is installed with a token"
