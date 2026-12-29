@@ -1,7 +1,7 @@
 # Installs the latest GitHub release of forum.kmerhosting.com: download, SHA-256 check, switch, health check,
 # switch back on failure. No compiler on the server. Started by forum.kmerhosting.com-release-deploy.timer,
 # or by hand: systemctl start forum.kmerhosting.com-release-deploy (journalctl -u forum.kmerhosting.com-release-deploy).
-# Its own copy of the script: the kh-release-deploy of the other services cannot read a private repository.
+# Its own copy of the script: it also goes back when the restart itself fails, and takes a local archive.
 [Unit]
 Description=Deploy the latest forum.kmerhosting.com release from GitHub
 After=network-online.target

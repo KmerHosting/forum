@@ -16,7 +16,7 @@
 ---
 
 Questions, discussions, tutorials and ideas about KmerHosting services, in 26 languages. Members sign
-in with their KmerHosting account; there is no other password. This repository is private.
+in with their KmerHosting account; there is no other password.
 
 ## Highlights
 
