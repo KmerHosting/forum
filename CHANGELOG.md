@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/KmerHosting/forum/compare/v1.0.1...v1.1.0) (2027-01-01)
+
+
+### Features
+
+* ask before counting visits ([#19](https://github.com/KmerHosting/forum/issues/19)) ([01218d6](https://github.com/KmerHosting/forum/commit/01218d6761335abbb62d79518c35a57e0491d4b1))
+
 ## 1.0.1 (2026-12-28)
 
 ### Bug Fixes
