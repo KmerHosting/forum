@@ -20,7 +20,7 @@ export type Edited = { state: string; bodyHtml: string; editedAt: string }
 export function PostEditor(props: { postId: number; onDone: (answer: Edited, titleChanged: boolean) => void; onCancel: () => void }) {
   const [source] = createResource(() => api<Source>('GET', `/posts/${props.postId}/source`))
   return (
-    <Show when={!source.error} fallback={<p class="kf-quiet" role="alert">{failureText(source.error)} <button type="button" class="kf-link" onClick={() => props.onCancel()}>{t('ui.cancel')}</button></p>}>
+    <Show when={!source.error} fallback={<p class="kf-quiet" role="alert">{failureText(source.error)} <button data-kh-track="post_editor.cancel" type="button" class="kf-link" onClick={() => props.onCancel()}>{t('ui.cancel')}</button></p>}>
       <Show when={source()} fallback={<InlineLoading description={t('ui.loading')} />}>
         <EditForm {...props} source={source()!} />
       </Show>
@@ -76,13 +76,13 @@ function EditForm(props: { postId: number; source: Source; onDone: (answer: Edit
       <Show when={whole}>
         <div class="kf-form__pair">
           <TagInput value={tags()} onChange={setTags} />
-          <SelectField id={`kf-edit-language-${props.postId}`} labelText={t('ui.new.language')} value={language()} options={languageOptions()} onChoose={setLanguage} />
+          <SelectField data-kh-track="edit_form.language" id={`kf-edit-language-${props.postId}`} labelText={t('ui.new.language')} value={language()} options={languageOptions()} onChoose={setLanguage} />
         </div>
       </Show>
       <PublishNotes publish={publish} subject={title()} onEdit={() => editor?.focus()} />
       <div class="kf-actions">
-        <Button disabled={publish.busy() || sending() || !changed()} onClick={submit}>{publish.busy() ? t('ui.publish.sending') : t('ui.save')}</Button>
-        <Button kind="ghost" onClick={() => { void draft.discard(); props.onCancel() }}>{t('ui.cancel')}</Button>
+        <Button data-kh-track="edit_form.save" disabled={publish.busy() || sending() || !changed()} onClick={submit}>{publish.busy() ? t('ui.publish.sending') : t('ui.save')}</Button>
+        <Button data-kh-track="edit_form.cancel" kind="ghost" onClick={() => { void draft.discard(); props.onCancel() }}>{t('ui.cancel')}</Button>
         <DraftNote status={draft.status()} onDiscard={() => {
           void draft.discard().then(draft.reopen)
           setBody(source.body)

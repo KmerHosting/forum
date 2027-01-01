@@ -103,11 +103,11 @@ export default function Welcome() {
         <p class="kf-quiet">{t('ui.welcome.private')}</p>
       </Show>
       <div>
-        <Checkbox id="kf-welcome-rules" labelText={t('ui.welcome.accept')} checked={accepted()} onChange={(_event, { checked }) => setAccepted(checked)} />
-        <p class="kf-welcome__rules"><a class="kf-link" href={href('/rules')} target="_blank">{t('ui.welcome.read_rules')}</a></p>
+        <Checkbox data-kh-track="welcome.accept" id="kf-welcome-rules" labelText={t('ui.welcome.accept')} checked={accepted()} onChange={(_event, { checked }) => setAccepted(checked)} />
+        <p class="kf-welcome__rules"><a data-kh-track="welcome.read_rules" class="kf-link" href={href('/rules')} target="_blank">{t('ui.welcome.read_rules')}</a></p>
       </div>
       <Show when={failure()}><p class="kf-editor__error" role="alert">{failure()}</p></Show>
-      <div class="kf-actions"><Button type="submit" disabled={!ready() || busy()}>{busy() ? t('ui.saving') : t('ui.welcome.continue')}</Button></div>
+      <div class="kf-actions"><Button data-kh-track="welcome.continue" type="submit" disabled={!ready() || busy()}>{busy() ? t('ui.saving') : t('ui.welcome.continue')}</Button></div>
     </form>
   )
 }

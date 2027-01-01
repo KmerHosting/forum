@@ -22,7 +22,7 @@ export function EmptyBox(props: { icon: CarbonIcon; title: string; text?: string
 export function FailureBox(props: { text: string; onRetry: () => void }) {
   return (
     <EmptyBox icon={Information} title={props.text} alert>
-      <Button kind="ghost" size="sm" onClick={() => props.onRetry()}>{t('moderation.try_again')}</Button>
+      <Button data-kh-track="failure_box.try_again" kind="ghost" size="sm" onClick={() => props.onRetry()}>{t('moderation.try_again')}</Button>
     </EmptyBox>
   )
 }

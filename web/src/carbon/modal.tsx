@@ -84,6 +84,7 @@ function useDialogFocus(options: {
 }
 
 export type ModalProps = {
+  'data-kh-notrack'?: boolean;
   open?: boolean;
   modalHeading?: JSX.Element;
   modalLabel?: JSX.Element;
@@ -147,6 +148,7 @@ export function Modal(props: ModalProps) {
   return (
     <div
       role="presentation"
+      data-kh-notrack={props['data-kh-notrack'] ? '' : undefined}
       class={cx(
         'cds--layer-one',
         'cds--modal',
@@ -228,6 +230,7 @@ type ComposedContext = { close: (event: Event) => void; danger: () => boolean };
 const ComposedModalContext = createContext<ComposedContext>({ close: () => undefined, danger: () => false });
 
 export type ComposedModalProps = {
+  'data-kh-notrack'?: boolean;
   open?: boolean;
   onClose?: (event: Event) => unknown;
   size?: ModalSize;
@@ -264,6 +267,7 @@ export function ComposedModal(props: ComposedModalProps) {
   return (
     <div
       role="presentation"
+      data-kh-notrack={props['data-kh-notrack'] ? '' : undefined}
       class={cx('cds--layer-one', 'cds--modal', { 'is-visible': open(), 'cds--modal--danger': props.danger }, props.class)}
       onMouseDown={(event) => (downTarget = event.target)}
       onClick={(event) => {

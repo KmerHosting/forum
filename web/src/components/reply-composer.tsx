@@ -113,8 +113,8 @@ export default function ReplyComposer(props: { topicId: number; can: TopicRights
     <div ref={root} class="kf-composer">
       <Show when={replyTo()}>
         <p class="kf-composer__target">
-          <a class="kf-link" href={`#post-${replyTo()}`}>{t('ui.post.reply_to', { position: replyTo()! })}</a>
-          <button type="button" class="kf-tool" aria-label={t('ui.reply.no_target')} title={t('ui.reply.no_target')} onClick={() => setReplyTo(null)}><Close /></button>
+          <a data-kh-track="reply_composer.sign_in" class="kf-link" href={`#post-${replyTo()}`}>{t('ui.post.reply_to', { position: replyTo()! })}</a>
+          <button data-kh-track="reply_composer.clear_target" type="button" class="kf-tool" aria-label={t('ui.reply.no_target')} title={t('ui.reply.no_target')} onClick={() => setReplyTo(null)}><Close /></button>
         </p>
       </Show>
       <MarkdownEditor
@@ -131,7 +131,7 @@ export default function ReplyComposer(props: { topicId: number; can: TopicRights
       />
       <PublishNotes publish={publish} onEdit={() => editor?.focus()} />
       <div class="kf-actions">
-        <Button disabled={publish.busy() || sending()} onClick={submit}>{publish.busy() ? t('ui.publish.sending') : t('ui.reply.publish')}</Button>
+        <Button data-kh-track="reply_composer.publish" disabled={publish.busy() || sending()} onClick={submit}>{publish.busy() ? t('ui.publish.sending') : t('ui.reply.publish')}</Button>
         <DraftNote status={draft.status()} onDiscard={() => {
           void draft.discard().then(draft.reopen)
           setBody('')
@@ -139,7 +139,7 @@ export default function ReplyComposer(props: { topicId: number; can: TopicRights
         }} />
       </div>
       <Show when={floating()}>
-        <Portal><button
+        <Portal><button data-kh-track="reply_composer.quote"
           type="button"
           class="kf-quote-button"
           style={{ left: `${floating()!.left}px`, top: `${floating()!.top}px` }}

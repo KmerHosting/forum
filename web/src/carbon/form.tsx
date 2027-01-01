@@ -386,6 +386,7 @@ export function SelectItem(props: { value: string | number; text: string; disabl
 }
 
 export type CheckboxProps = Validation & {
+  'data-kh-track'?: string;
   id: string;
   labelText: JSX.Element;
   hideLabel?: boolean;
@@ -417,6 +418,7 @@ export function Checkbox(props: CheckboxProps) {
       <input
         ref={input}
         type="checkbox"
+        data-kh-track={props['data-kh-track']}
         class="cds--checkbox"
         id={props.id}
         name={props.name}
@@ -457,7 +459,11 @@ export function Checkbox(props: CheckboxProps) {
   );
 }
 
-export type ToggleProps = {
+type ToggleTrack = {
+  'data-kh-track'?: string;
+  'data-kh-notrack'?: boolean;
+};
+export type ToggleProps = ToggleTrack & {
   id: string;
   labelText?: JSX.Element;
   hideLabel?: boolean;
@@ -483,6 +489,8 @@ export function Toggle(props: ToggleProps) {
     <div class={cx('cds--toggle', props.class, { 'cds--toggle--disabled': props.disabled, 'cds--toggle--readonly': props.readOnly })}>
       <button
         type="button"
+        data-kh-track={props['data-kh-track']}
+        data-kh-notrack={props['data-kh-notrack'] ? '' : undefined}
         id={props.id}
         class="cds--toggle__button"
         role="switch"

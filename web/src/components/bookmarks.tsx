@@ -46,10 +46,10 @@ export default function Bookmarks(props: { topics?: TopicSummary[]; page?: Pagin
       <Show when={topics()} fallback={<Show when={busy()}><InlineLoading description={t('ui.loading')} /></Show>}>
         <Show when={topics()!.length} fallback={<EmptyBox icon={Bookmark} title={t('ui.bookmark.empty_title')} text={t('ui.bookmark.empty_text')} />}>
           <ul class="kf-rows">
-            <For each={topics()}>{(topic) => <TopicRow topic={topic} actions={<Button kind="ghost" size="sm" onClick={() => void remove(topic)}>{t('ui.remove')}</Button>} />}</For>
+            <For each={topics()}>{(topic) => <TopicRow topic={topic} actions={<Button data-kh-track="bookmarks.remove" kind="ghost" size="sm" onClick={() => void remove(topic)}>{t('ui.remove')}</Button>} />}</For>
           </ul>
           <Show when={page() && page()!.page < page()!.pages}>
-            <div class="kf-actions"><Button kind="tertiary" size="sm" disabled={busy()} onClick={() => void load(page()!.page + 1)}>{t('ui.more')}</Button></div>
+            <div class="kf-actions"><Button data-kh-track="bookmarks.more" kind="tertiary" size="sm" disabled={busy()} onClick={() => void load(page()!.page + 1)}>{t('ui.more')}</Button></div>
           </Show>
         </Show>
       </Show>

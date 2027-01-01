@@ -121,10 +121,10 @@ function PrivateData(props: { publish: Publish; kinds: string[]; subject?: strin
       <ul><For each={props.kinds}>{(kind) => <li>{kindText(kind)}</li>}</For></ul>
       <p>{mayPublishAnyway(props.kinds) ? t('ui.private.email_text') : t('ui.private.text')}</p>
       <div class="kf-actions">
-        <button type="button" class="kf-button" onClick={() => { props.publish.dismiss(); props.onEdit() }}>{t('ui.private.edit')}</button>
-        <a class="kf-button kf-button--quiet" href={supportHref(props.subject)}>{t('ui.support.action')}</a>
+        <button data-kh-track="private_data.edit" type="button" class="kf-button" onClick={() => { props.publish.dismiss(); props.onEdit() }}>{t('ui.private.edit')}</button>
+        <a data-kh-track="private_data.support" class="kf-button kf-button--quiet" href={supportHref(props.subject)}>{t('ui.support.action')}</a>
         <Show when={mayPublishAnyway(props.kinds)}>
-          <button type="button" class="kf-button kf-button--quiet" disabled={props.publish.busy()} onClick={() => void props.publish.submitAnyway()}>{t('ui.private.publish')}</button>
+          <button data-kh-track="private_data.publish_anyway" type="button" class="kf-button kf-button--quiet" disabled={props.publish.busy()} onClick={() => void props.publish.submitAnyway()}>{t('ui.private.publish')}</button>
         </Show>
       </div>
     </div>
@@ -149,8 +149,8 @@ export function PublishNotes(props: { publish: Publish; subject?: string; onEdit
         <Show
           when={refusal()!.code === 'private_data'}
           fallback={
-            <InlineNotification kind="error" lowContrast hideCloseButton role="alert" title={refusal()!.message}>
-              <Show when={refusal()!.url}><a class="kf-link" href={refusal()!.url}>{t('ui.publish.open_existing')}</a></Show>
+            <InlineNotification data-kh-track="publish_notes.notice" kind="error" lowContrast hideCloseButton role="alert" title={refusal()!.message}>
+              <Show when={refusal()!.url}><a data-kh-track="publish_notes.open_existing" class="kf-link" href={refusal()!.url}>{t('ui.publish.open_existing')}</a></Show>
             </InlineNotification>
           }
         >

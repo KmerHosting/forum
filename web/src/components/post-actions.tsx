@@ -143,11 +143,11 @@ export default function PostActions(props: { post: Post; topicId: number; canSig
       >
         <Show when={live}>
           <div class="kf-vote" role="group" aria-label={t('ui.stat.votes')}>
-            <button type="button" class="kf-tool" aria-label={t('ui.vote.up')} title={t('ui.vote.up')} aria-pressed={vote() === 1} disabled={!mayVote} onClick={() => void castVote(1)}>
+            <button data-kh-track="post_actions.vote_up" type="button" class="kf-tool" aria-label={t('ui.vote.up')} title={t('ui.vote.up')} aria-pressed={vote() === 1} disabled={!mayVote} onClick={() => void castVote(1)}>
               <Show when={vote() === 1} fallback={<ThumbsUp />}><ThumbsUpFilled /></Show>
             </button>
             <span aria-live="polite">{score()}</span>
-            <button type="button" class="kf-tool" aria-label={t('ui.vote.down')} title={t('ui.vote.down')} aria-pressed={vote() === -1} disabled={!mayVote} onClick={() => void castVote(-1)}>
+            <button data-kh-track="post_actions.vote_down" type="button" class="kf-tool" aria-label={t('ui.vote.down')} title={t('ui.vote.down')} aria-pressed={vote() === -1} disabled={!mayVote} onClick={() => void castVote(-1)}>
               <Show when={vote() === -1} fallback={<ThumbsDown />}><ThumbsDownFilled /></Show>
             </button>
           </div>
@@ -159,14 +159,14 @@ export default function PostActions(props: { post: Post; topicId: number; canSig
                 const On = item.on
                 const label = () => `${t(`ui.reaction.${item.kind}`)}: ${state().count}`
                 return (
-                  <button type="button" class="kf-action" aria-pressed={state().mine} aria-label={label()} title={label()} disabled={!mayReact} onClick={() => void react(item.kind)}>
+                  <button data-kh-track="post_actions.react" type="button" class="kf-action" aria-pressed={state().mine} aria-label={label()} title={label()} disabled={!mayReact} onClick={() => void react(item.kind)}>
                     <Show when={state().mine} fallback={<Icon />}><On /></Show>{state().count}
                   </button>
                 )
               }}
             </For>
             <Show when={mayReact}>
-              <Dropdown label={t('ui.reaction.add')} class="kf-tool" trigger={<FaceAdd />} panelClass="kf-dropdown__panel--start">
+              <Dropdown data-kh-track="post_actions.reaction_menu" label={t('ui.reaction.add')} class="kf-tool" trigger={<FaceAdd />} panelClass="kf-dropdown__panel--start">
                 {(close) => (
                   <ul class="kf-menu">
                     <For each={REACTIONS}>
@@ -174,7 +174,7 @@ export default function PostActions(props: { post: Post; topicId: number; canSig
                         const Icon = item.icon
                         const On = item.on
                         return (
-                          <li><button type="button" aria-pressed={reaction(item.kind).mine} onClick={() => { close(); void react(item.kind) }}>
+                          <li><button data-kh-track="post_actions.reaction_add" type="button" aria-pressed={reaction(item.kind).mine} onClick={() => { close(); void react(item.kind) }}>
                             <Show when={reaction(item.kind).mine} fallback={<Icon />}><On /></Show>{t(`ui.reaction.${item.kind}`)}
                           </button></li>
                         )
@@ -186,15 +186,15 @@ export default function PostActions(props: { post: Post; topicId: number; canSig
             </Show>
           </div>
           <Show when={document.querySelector('[data-replies]') && document.querySelector('kh-island[data-name="ReplyComposer"]')}>
-            <button type="button" class="kf-action" onClick={() => replyTo({ position: post.position })}><Reply />{t('ui.post.reply')}</button>
+            <button data-kh-track="post_actions.reply" type="button" class="kf-action" onClick={() => replyTo({ position: post.position })}><Reply />{t('ui.post.reply')}</button>
           </Show>
         </Show>
         <Show when={post.can.accept}>
-          <button type="button" class="kf-action" onClick={() => void accept()}><CheckmarkOutline />{post.isSolution ? t('ui.post.unaccept') : t('ui.post.accept')}</button>
+          <button data-kh-track="post_actions.solution" type="button" class="kf-action" onClick={() => void accept()}><CheckmarkOutline />{post.isSolution ? t('ui.post.unaccept') : t('ui.post.accept')}</button>
         </Show>
-        <Dropdown label={t('ui.post.more')} class="kf-tool" trigger={<OverflowMenuVertical />}>
+        <Dropdown data-kh-track="post_actions.more" label={t('ui.post.more')} class="kf-tool" trigger={<OverflowMenuVertical />}>
           {(close) => {
-            const item = (text: string, run: () => void, danger = false) => <li><button type="button" class={danger ? 'kf-menu__danger' : undefined} onClick={() => { close(); run() }}>{text}</button></li>
+            const item = (text: string, run: () => void, danger = false) => <li><button data-kh-track="post_actions.menu_action" type="button" class={danger ? 'kf-menu__danger' : undefined} onClick={() => { close(); run() }}>{text}</button></li>
             return (
               <ul class="kf-menu">
                 {item(t('ui.post.copy_link'), () => void share())}

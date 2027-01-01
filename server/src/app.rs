@@ -336,7 +336,7 @@ fn finish(state: &AppState, context: &Context, mut response: Response) -> Respon
     let csp = format!(
         "default-src 'none'; script-src 'self' 'nonce-{nonce}' https://challenges.cloudflare.com; \
          style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:{media}; font-src 'self'; \
-         connect-src 'self'; frame-src https://challenges.cloudflare.com; manifest-src 'self'; \
+         connect-src 'self' https://kmerhosting.com; frame-src https://challenges.cloudflare.com; manifest-src 'self'; \
          form-action 'self' {dash}; base-uri 'none'; frame-ancestors 'none'",
         nonce = context.nonce,
         dash = state.config.dash_origin,

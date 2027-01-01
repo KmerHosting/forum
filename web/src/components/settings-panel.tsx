@@ -56,11 +56,11 @@ function AvatarField(props: { avatar: string | null }) {
         <p class="cds--label">{t('ui.settings.avatar')}</p>
         <p class="kf-quiet">{t('ui.settings.avatar_help')}</p>
         <div class="kf-actions">
-          <Button kind="tertiary" size="sm" disabled={percent() !== null} onClick={() => file.click()}>{t('ui.settings.avatar_choose')}</Button>
-          <Show when={avatar()}><Button kind="ghost" size="sm" onClick={() => void remove()}>{t('ui.settings.avatar_remove')}</Button></Show>
+          <Button data-kh-track="avatar_field.avatar_choose" kind="tertiary" size="sm" disabled={percent() !== null} onClick={() => file.click()}>{t('ui.settings.avatar_choose')}</Button>
+          <Show when={avatar()}><Button data-kh-track="avatar_field.avatar_remove" kind="ghost" size="sm" onClick={() => void remove()}>{t('ui.settings.avatar_remove')}</Button></Show>
           <Show when={percent() !== null}><InlineLoading description={`${percent()}%`} /></Show>
         </div>
-        <input ref={file} type="file" class="cds--visually-hidden" tabIndex={-1} aria-hidden="true" accept={IMAGE_TYPES.join(',')} onChange={(event) => {
+        <input data-kh-notrack ref={file} type="file" class="cds--visually-hidden" tabIndex={-1} aria-hidden="true" accept={IMAGE_TYPES.join(',')} onChange={(event) => {
           void send(event.currentTarget.files?.[0])
           event.currentTarget.value = ''
         }} />
@@ -98,10 +98,10 @@ function SettingsForm(props: { settings: Settings }) {
         <fieldset class="kf-choices">
           <legend class="cds--label">{t('ui.settings.kinds')}</legend>
           <For each={MUTABLE_KINDS}>
-            {(kind) => <Checkbox id={`kf-kind-${kind}`} labelText={t(`ui.settings.kind.${kind}`)} checked={!muted().includes(kind)} onChange={(_event, { checked }) => setMuted(toggled(muted(), kind, !checked))} />}
+            {(kind) => <Checkbox data-kh-track="settings_form.notification_kind" id={`kf-kind-${kind}`} labelText={t(`ui.settings.kind.${kind}`)} checked={!muted().includes(kind)} onChange={(_event, { checked }) => setMuted(toggled(muted(), kind, !checked))} />}
           </For>
         </fieldset>
-        <SelectField
+        <SelectField data-kh-track="settings_form.digest"
           id="kf-settings-digest"
           labelText={t('ui.settings.digest')}
           helperText={t('ui.settings.digest_help')}
@@ -115,15 +115,15 @@ function SettingsForm(props: { settings: Settings }) {
         <fieldset class="kf-choices kf-choices--columns">
           <legend class="kf-quiet">{t('ui.settings.languages_help')}</legend>
           <For each={languageOptions()}>
-            {(item) => <Checkbox id={`kf-language-${item.value}`} labelText={item.text} checked={languages().includes(item.value)} onChange={(_event, { checked }) => setLanguages(toggled(languages(), item.value, checked))} />}
+            {(item) => <Checkbox data-kh-track="settings_form.language" id={`kf-language-${item.value}`} labelText={item.text} checked={languages().includes(item.value)} onChange={(_event, { checked }) => setLanguages(toggled(languages(), item.value, checked))} />}
           </For>
         </fieldset>
       </section>
-      <div class="kf-actions"><Button type="submit" disabled={busy()}>{busy() ? t('ui.saving') : t('ui.save')}</Button></div>
+      <div class="kf-actions"><Button data-kh-track="settings_form.save" type="submit" disabled={busy()}>{busy() ? t('ui.saving') : t('ui.save')}</Button></div>
       <section aria-labelledby="kf-settings-account">
         <h2 id="kf-settings-account">{t('ui.settings.account')}</h2>
         <p>{t('ui.settings.account_text')}</p>
-        <p><a class="kf-link" href={`${viewer.dashOrigin}/?view=account`}>{t('ui.header.open_dashboard')}</a></p>
+        <p><a data-kh-track="settings_form.open_dashboard" class="kf-link" href={`${viewer.dashOrigin}/?view=account`}>{t('ui.header.open_dashboard')}</a></p>
       </section>
     </form>
   )

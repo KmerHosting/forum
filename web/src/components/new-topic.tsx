@@ -107,15 +107,15 @@ export default function NewTopic(props: { categories: Category[] }) {
             <p>{t('ui.held.topic')}</p>
           </div>
           <div class="kf-actions">
-            <a class="kf-button" href={held()!.url}>{t('ui.held.open')}</a>
-            <a class="kf-button kf-button--quiet" href={href('/')}>{t('shell.home')}</a>
+            <a data-kh-track="new_topic.open_existing" class="kf-button" href={held()!.url}>{t('ui.held.open')}</a>
+            <a data-kh-track="new_topic.back_home" class="kf-button kf-button--quiet" href={href('/')}>{t('shell.home')}</a>
           </div>
         </div>
       }
     >
       <form ref={form} class="kf-form" noValidate onSubmit={(event) => { event.preventDefault(); submit() }}>
         <div class="kf-form__pair">
-          <SelectField
+          <SelectField data-kh-track="new_topic.category"
             id="kf-new-category"
             labelText={t('ui.filter.category')}
             value={category()}
@@ -124,18 +124,18 @@ export default function NewTopic(props: { categories: Category[] }) {
             invalid={Boolean(shown().category)}
             invalidText={shown().category}
           />
-          <SelectField id="kf-new-kind" labelText={t('ui.filter.kind')} value={kind()} options={kinds().map((item) => ({ value: item, text: kindText(item) }))} onChoose={(value) => setKind(value as Kind)} />
+          <SelectField data-kh-track="new_topic.kind" id="kf-new-kind" labelText={t('ui.filter.kind')} value={kind()} options={kinds().map((item) => ({ value: item, text: kindText(item) }))} onChoose={(value) => setKind(value as Kind)} />
         </div>
         <Show when={chosen()?.prefersSupport}>
           <div class="kf-note">
             <div>
               <p class="kf-note__title">{t('ui.support.title')}</p>
               <p>{t('ui.support.text')}</p>
-              <a class="kf-link" href={supportHref(title())}>{t('ui.support.action')}</a>
+              <a data-kh-track="new_topic.support" class="kf-link" href={supportHref(title())}>{t('ui.support.action')}</a>
             </div>
           </div>
         </Show>
-        <Show when={chosen()?.docsUrl}><p class="kf-docs"><a class="kf-link" href={chosen()!.docsUrl!} target="_blank" rel="noreferrer">{t('ui.docs.category')}</a></p></Show>
+        <Show when={chosen()?.docsUrl}><p class="kf-docs"><a data-kh-track="new_topic.docs" class="kf-link" href={chosen()!.docsUrl!} target="_blank" rel="noreferrer">{t('ui.docs.category')}</a></p></Show>
         <TextInput
           id="kf-new-title"
           labelText={t('ui.new.title')}
@@ -155,7 +155,7 @@ export default function NewTopic(props: { categories: Category[] }) {
               <For each={similar.topics()}>
                 {(topic) => (
                   <li>
-                    <a class="kf-link" href={topicHref(topic)} target="_blank" rel="noreferrer" lang={topic.language} dir="auto">{topic.title}</a>
+                    <a data-kh-track="new_topic.similar" class="kf-link" href={topicHref(topic)} target="_blank" rel="noreferrer" lang={topic.language} dir="auto">{topic.title}</a>
                     <Show when={topic.solved}><span class="kf-dot kf-dot--success">{t('ui.state.solved')}</span></Show>
                   </li>
                 )}
@@ -176,11 +176,11 @@ export default function NewTopic(props: { categories: Category[] }) {
         />
         <div class="kf-form__pair">
           <TagInput value={tags()} onChange={setTags} />
-          <SelectField id="kf-new-language" labelText={t('ui.new.language')} helperText={t('ui.new.language_help')} value={language()} options={languageOptions()} onChoose={setLanguage} />
+          <SelectField data-kh-track="new_topic.language" id="kf-new-language" labelText={t('ui.new.language')} helperText={t('ui.new.language_help')} value={language()} options={languageOptions()} onChoose={setLanguage} />
         </div>
         <PublishNotes publish={publish} subject={title()} onEdit={() => editor?.focus()} />
         <div class="kf-actions">
-          <Button type="submit" disabled={publish.busy() || sending()}>{publish.busy() ? t('ui.publish.sending') : t('ui.new.publish')}</Button>
+          <Button data-kh-track="new_topic.publish" type="submit" disabled={publish.busy() || sending()}>{publish.busy() ? t('ui.publish.sending') : t('ui.new.publish')}</Button>
           <DraftNote status={draft.status()} onDiscard={() => {
             void draft.discard().then(draft.reopen)
             setTitle('')

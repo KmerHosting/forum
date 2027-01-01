@@ -206,7 +206,7 @@ impl Ui<'_> {
             @if !tags.is_empty() {
                 ul.kf-tags aria-label=(self.t("ui.tags.title")) {
                     @for tag in tags {
-                        li { a.kf-tag href=(self.href(&format!("/tags/{tag}"))) { (tag) } }
+                        li { a.kf-tag data-kh-track="topic_row.tag" href=(self.href(&format!("/tags/{tag}"))) { (tag) } }
                     }
                 }
             }
@@ -220,7 +220,7 @@ impl Ui<'_> {
                 (avatar(&topic.author, ""))
                 div.kf-row__body {
                     h3.kf-row__title lang=(topic.language) dir="auto" {
-                        a href=(self.topic_href(topic)) { (topic.title) }
+                        a data-kh-track="topic_row.title" href=(self.topic_href(topic)) { (topic.title) }
                         (self.pinned_and_locked(topic))
                     }
                     @if !topic.excerpt.is_empty() {
@@ -228,8 +228,8 @@ impl Ui<'_> {
                     }
                     div.kf-row__meta {
                         (self.topic_state(topic))
-                        a.kf-row__category href=(self.href(&format!("/c/{}", topic.category.slug))) { (topic.category.name) }
-                        a href=(self.member_href(&topic.author.handle)) { (topic.author.handle) }
+                        a.kf-row__category data-kh-track="topic_row.category" href=(self.href(&format!("/c/{}", topic.category.slug))) { (topic.category.name) }
+                        a data-kh-track="topic_row.author" href=(self.member_href(&topic.author.handle)) { (topic.author.handle) }
                         span title=(self.t("ui.topic.last_activity")) { (time_tag(topic.last_activity_at)) }
                         (self.tag_links(&topic.tags))
                     }
@@ -265,7 +265,7 @@ impl Ui<'_> {
         html! {
             nav.kf-pages aria-label=(self.t("ui.pages.label")) {
                 @if page.page > 1 {
-                    a.kf-pages__step rel="prev" href=(link(page.page - 1)) {
+                    a.kf-pages__step data-kh-track="pages.previous" rel="prev" href=(link(page.page - 1)) {
                         (icon("ChevronLeft", 16)) (self.t("ui.pages.previous"))
                     }
                 }
@@ -273,13 +273,13 @@ impl Ui<'_> {
                     @for (index, number) in numbers.iter().enumerate() {
                         @if index > 0 && number - numbers[index - 1] > 1 { li.kf-pages__gap aria-hidden="true" { "…" } }
                         li {
-                            a href=(link(*number)) aria-current=[(*number == page.page).then_some("page")]
+                            a data-kh-track="pages.number" href=(link(*number)) aria-current=[(*number == page.page).then_some("page")]
                                 aria-label=(self.with("ui.pages.number", &[("page", &number.to_string())])) { (number) }
                         }
                     }
                 }
                 @if page.page < page.pages {
-                    a.kf-pages__step rel="next" href=(link(page.page + 1)) {
+                    a.kf-pages__step data-kh-track="pages.next" rel="next" href=(link(page.page + 1)) {
                         (self.t("ui.pages.next")) (icon("ChevronRight", 16))
                     }
                 }
@@ -317,7 +317,7 @@ impl Ui<'_> {
                 div {
                     p.kf-note__title { (self.t("ui.support.title")) }
                     p { (self.t("ui.support.text")) }
-                    a.kf-link href=(self.support_href(subject)) { (self.t("ui.support.action")) }
+                    a.kf-link data-kh-track="support_note.open" href=(self.support_href(subject)) { (self.t("ui.support.action")) }
                 }
             }
         }
@@ -327,7 +327,7 @@ impl Ui<'_> {
         let path = self.href("/new");
         let link = address(&path, &[("category", category.map(|c| c.slug.as_str()))]);
         html! {
-            a.kf-button href=(link) { (icon("Add", 16)) (self.t("ui.new_topic")) }
+            a.kf-button data-kh-track="page.new_topic" href=(link) { (icon("Add", 16)) (self.t("ui.new_topic")) }
         }
     }
 
@@ -351,7 +351,7 @@ impl Ui<'_> {
         html! {
             div.kf-filter {
                 label for=(id) { (label) }
-                select.kf-select id=(id) name=(name) {
+                select.kf-select data-kh-track="filters.choose" id=(id) name=(name) {
                     option value="" selected[value.is_none()] { (all) }
                     @for (code, text) in options {
                         option value=(code) selected[value == Some(code.as_str())] { (text) }
@@ -415,7 +415,7 @@ impl Ui<'_> {
                     nav aria-label=(self.t("ui.categories.title")) {
                         p.kf-aside__title { (self.t("ui.categories.title")) }
                         ul.kf-side-list {
-                            li { a href=(self.href("/")) aria-current=[(self.context.path == "/").then_some("page")] {
+                            li { a data-kh-track="sidebar.all_topics" href=(self.href("/")) aria-current=[(self.context.path == "/").then_some("page")] {
                                 (icon("Forum", 16)) span { (self.t("ui.categories.all")) }
                             } }
                             @for category in categories { (self.side_category(category, current)) }
@@ -427,7 +427,7 @@ impl Ui<'_> {
                         p.kf-aside__title { (self.t("ui.tags.popular")) }
                         ul.kf-tags {
                             @for (tag, count) in tags {
-                                li { a.kf-tag href=(self.href(&format!("/tags/{tag}"))) title=(format!("{}: {count}", self.t("ui.stat.topics"))) { (tag) } }
+                                li { a.kf-tag data-kh-track="sidebar.tag" href=(self.href(&format!("/tags/{tag}"))) title=(format!("{}: {count}", self.t("ui.stat.topics"))) { (tag) } }
                             }
                         }
                     }
@@ -445,7 +445,7 @@ impl Ui<'_> {
                 .any(|child| current == Some(child.slug.as_str()));
         html! {
             li {
-                a href=(self.href(&format!("/c/{}", category.slug))) aria-current=[here.then_some("page")] {
+                a data-kh-track="sidebar.category" href=(self.href(&format!("/c/{}", category.slug))) aria-current=[here.then_some("page")] {
                     (icon(&category.icon, 16)) span { (category.name) }
                     span.kf-side-list__count { (compact(category.topic_count.into())) }
                 }
@@ -463,7 +463,7 @@ impl Ui<'_> {
                     li.kf-card {
                         (icon(&category.icon, 20))
                         div {
-                            h3.kf-card__title { a href=(self.href(&format!("/c/{}", category.slug))) { (category.name) } }
+                            h3.kf-card__title { a data-kh-track="home.category" href=(self.href(&format!("/c/{}", category.slug))) { (category.name) } }
                             p { (category.description) }
                             p.kf-card__meta { (self.with("ui.categories.topics", &[("count", &compact(category.topic_count.into()))])) }
                         }
@@ -602,7 +602,7 @@ pub fn list(state: &AppState, context: &Context, page: &ListPage) -> Html {
                 @if let Some(category) = &page.category {
                     @if category.prefers_support { (ui.support_note("")) }
                     @if let Some(docs) = &category.docs_url {
-                        p.kf-docs { (icon("Document", 16)) a.kf-link href=(docs) { (ui.t("ui.docs.category")) } }
+                        p.kf-docs { (icon("Document", 16)) a.kf-link data-kh-track="topic_list.docs" href=(docs) { (ui.t("ui.docs.category")) } }
                     }
                     @if !category.children.is_empty() {
                         section aria-label=(ui.t("ui.categories.children")) { (ui.category_cards(&category.children)) }
@@ -619,7 +619,7 @@ pub fn list(state: &AppState, context: &Context, page: &ListPage) -> Html {
                                     ("status", status),
                                     ("tag", filters.tag.as_deref()),
                                 ];
-                                a href=(address(&path, &values)) aria-current=[(filters.status.as_deref() == status).then_some("true")] {
+                                a data-kh-track="filters.status" href=(address(&path, &values)) aria-current=[(filters.status.as_deref() == status).then_some("true")] {
                                     @match status {
                                         Some(status) => { (ui.dot(idea_tone(status), &ui.idea_status(status))) }
                                         None => { (ui.t("ui.idea.all")) }
@@ -631,7 +631,7 @@ pub fn list(state: &AppState, context: &Context, page: &ListPage) -> Html {
                     div.kf-toolbar {
                         nav.kf-tabs aria-label=(ui.t("ui.sort.label")) {
                             @for sort in sorts {
-                                a href=(address(&path, &filter_values(page, sort))) aria-current=[(filters.sort == *sort).then_some("true")] { (ui.sort(sort)) }
+                                a data-kh-track="filters.sort" href=(address(&path, &filter_values(page, sort))) aria-current=[(filters.sort == *sort).then_some("true")] { (ui.sort(sort)) }
                             }
                         }
                         (island("ListFilters", &json!({ "filters": filters, "view": page.view }), html! {
@@ -647,14 +647,14 @@ pub fn list(state: &AppState, context: &Context, page: &ListPage) -> Html {
                                     (ui.solved_select(filters.status.as_deref()))
                                 }
                                 (ui.language_select(filters.language.as_deref()))
-                                button.kf-button.kf-button--quiet type="submit" { (ui.t("ui.filter.apply")) }
+                                button.kf-button.kf-button--quiet data-kh-track="filters.apply" type="submit" { (ui.t("ui.filter.apply")) }
                             }
                         }))
                     }
                     @if filtered {
                         p.kf-filtered {
                             (ui.with("ui.list.found", &[("count", &page.page.total.to_string())]))
-                            " " a.kf-link href=(path) { (ui.t("ui.filter.clear")) }
+                            " " a.kf-link data-kh-track="filters.clear" href=(path) { (ui.t("ui.filter.clear")) }
                         }
                     }
                     @if page.topics.is_empty() {
@@ -699,7 +699,7 @@ pub fn post(state: &AppState, context: &Context, topic: &TopicSummary, post: &Po
             header.kf-post__head {
                 (avatar(&post.author, ""))
                 div.kf-post__who {
-                    a.kf-post__name id=(format!("{anchor}-author")) href=(ui.member_href(&post.author.handle)) { (post.author.handle) }
+                    a.kf-post__name data-kh-track="post.author" id=(format!("{anchor}-author")) href=(ui.member_href(&post.author.handle)) { (post.author.handle) }
                     @if post.author.role == "member" {
                         span.kf-post__trust { (ui.trust(post.author.trust_level)) }
                     } @else {
@@ -711,11 +711,11 @@ pub fn post(state: &AppState, context: &Context, topic: &TopicSummary, post: &Po
                             span { (ui.t("ui.post.edited")) " " (time_tag(edited)) }
                         }
                         @if let Some(reply_to) = post.reply_to {
-                            a href=(format!("#post-{reply_to}")) { (ui.with("ui.post.reply_to", &[("position", &reply_to.to_string())])) }
+                            a data-kh-track="post.reply_to" href=(format!("#post-{reply_to}")) { (ui.with("ui.post.reply_to", &[("position", &reply_to.to_string())])) }
                         }
                     }
                 }
-                a.kf-post__number href=(format!("#{anchor}")) aria-label=(ui.with("ui.post.link", &[("position", &position)])) { "#" (position) }
+                a.kf-post__number data-kh-track="post.link" href=(format!("#{anchor}")) aria-label=(ui.with("ui.post.link", &[("position", &position)])) { "#" (position) }
             }
             @if post.is_solution { p.kf-post__state { (ui.dot("success", &ui.t("ui.post.solution"))) } }
             @if post.state == "held" { p.kf-post__state { (ui.dot("warning", &ui.t("ui.post.held"))) } }
@@ -778,7 +778,7 @@ pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
                         // A solved topic says it just under, with the link to the answer.
                         @if !summary.solved { (ui.topic_state(summary)) }
                         span { (ui.kind(&summary.kind)) }
-                        a href=(ui.href(&format!("/c/{}", summary.category.slug))) { (summary.category.name) }
+                        a data-kh-track="topic.category" href=(ui.href(&format!("/c/{}", summary.category.slug))) { (summary.category.name) }
                         @if summary.language != context.locale { span lang=(summary.language) { (language_name(&summary.language)) } }
                         (ui.stat("Chat", &ui.t("ui.stat.replies"), summary.reply_count.into()))
                         (ui.stat("View", &ui.t("ui.stat.views"), summary.view_count.into()))
@@ -790,7 +790,7 @@ pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
                     }
                 }
                 @if let Some(link) = &solution {
-                    p.kf-solved { (ui.dot("success", &ui.t("ui.topic.solved"))) " " a.kf-link href=(link) { (ui.t("ui.topic.solution_link")) } }
+                    p.kf-solved { (ui.dot("success", &ui.t("ui.topic.solved"))) " " a.kf-link data-kh-track="topic.solution" href=(link) { (ui.t("ui.topic.solution_link")) } }
                 }
                 @if let Some(first) = first { (post(state, context, summary, first)) }
                 section.kf-replies aria-labelledby="kf-replies" {
@@ -805,13 +805,13 @@ pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
                 @if let Some(docs) = &topic.docs_url {
                     section {
                         h2.kf-aside__title { (ui.t("ui.docs.title")) }
-                        p { a.kf-link href=(docs) { (ui.t("ui.docs.topic")) } }
+                        p { a.kf-link data-kh-track="topic.docs" href=(docs) { (ui.t("ui.docs.topic")) } }
                     }
                 }
                 section {
                     h2.kf-aside__title { (ui.t("ui.support.title")) }
                     p { (ui.t("ui.support.short")) }
-                    p { a.kf-link href=(ui.support_href(&summary.title)) { (ui.t("ui.support.action")) } }
+                    p { a.kf-link data-kh-track="topic.support" href=(ui.support_href(&summary.title)) { (ui.t("ui.support.action")) } }
                 }
                 @if !topic.related.is_empty() {
                     section {
@@ -819,7 +819,7 @@ pub fn topic(state: &AppState, context: &Context, topic: &Topic) -> Html {
                         ul.kf-related {
                             @for related in &topic.related {
                                 li {
-                                    a href=(ui.topic_href(related)) lang=(related.language) dir="auto" { (related.title) }
+                                    a data-kh-track="topic.related" href=(ui.topic_href(related)) lang=(related.language) dir="auto" { (related.title) }
                                     span.kf-row__meta {
                                         (ui.topic_state(related))
                                         (ui.stat("Chat", &ui.t("ui.stat.replies"), related.reply_count.into()))
@@ -854,13 +854,13 @@ fn reply_area(ui: &Ui<'_>, topic: &Topic) -> Html {
             } @else if ui.context.session.is_none() {
                 div.kf-result {
                     p { (ui.t("ui.reply.sign_in")) }
-                    a.kf-button href=(ui.sign_in()) { (ui.t("shell.sign_in")) }
+                    a.kf-button data-kh-track="topic.sign_in" href=(ui.sign_in()) { (ui.t("shell.sign_in")) }
                 }
             } @else {
                 div.kf-result {
                     p { (text) }
                     @if matches!(refusal, "handle_required" | "rules_not_accepted") {
-                        a.kf-button href=(address(&ui.href("/welcome"), &[("return_to", Some(&ui.topic_href(&topic.summary)))])) { (ui.t("ui.reply.finish_profile")) }
+                        a.kf-button data-kh-track="topic.accept_rules" href=(address(&ui.href("/welcome"), &[("return_to", Some(&ui.topic_href(&topic.summary)))])) { (ui.t("ui.reply.finish_profile")) }
                     }
                 }
             }
@@ -903,7 +903,7 @@ pub fn profile(state: &AppState, context: &Context, page: &ProfilePage) -> Html 
                 }
                 div.kf-profile__actions {
                     @if profile.is_me {
-                        a.kf-button.kf-button--quiet href=(ui.href("/settings")) { (ui.t("ui.profile.edit")) }
+                        a.kf-button.kf-button--quiet data-kh-track="profile.edit" href=(ui.href("/settings")) { (ui.t("ui.profile.edit")) }
                     } @else {
                         (ui.follow("member", &author.handle, profile.following))
                     }
@@ -929,8 +929,8 @@ pub fn profile(state: &AppState, context: &Context, page: &ProfilePage) -> Html 
             section.kf-section aria-labelledby="kf-activity" {
                 h2.cds--visually-hidden #kf-activity { (ui.t("ui.profile.activity")) }
                 nav.kf-tabs aria-label=(ui.t("ui.profile.activity")) {
-                    a href=(path) aria-current=[(page.tab != "replies").then_some("true")] { (ui.t("ui.stat.topics")) }
-                    a href=(address(&path, &[("tab", Some("replies"))])) aria-current=[(page.tab == "replies").then_some("true")] { (ui.t("ui.stat.replies")) }
+                    a data-kh-track="profile.topics" href=(path) aria-current=[(page.tab != "replies").then_some("true")] { (ui.t("ui.stat.topics")) }
+                    a data-kh-track="profile.replies" href=(address(&path, &[("tab", Some("replies"))])) aria-current=[(page.tab == "replies").then_some("true")] { (ui.t("ui.stat.replies")) }
                 }
                 @if page.tab == "replies" {
                     @if page.replies.is_empty() { p.kf-quiet { (ui.t("ui.profile.no_replies")) } }
@@ -939,7 +939,7 @@ pub fn profile(state: &AppState, context: &Context, page: &ProfilePage) -> Html 
                             li.kf-row.kf-row--plain {
                                 div.kf-row__body {
                                     h3.kf-row__title lang=(topic.language) dir="auto" {
-                                        a href=(reply_href(&ui.topic_href(topic), *position)) { (topic.title) }
+                                        a data-kh-track="profile.reply" href=(reply_href(&ui.topic_href(topic), *position)) { (topic.title) }
                                     }
                                     p.kf-row__excerpt dir="auto" { (excerpt) }
                                     div.kf-row__meta { (time_tag(*at)) }
@@ -1038,7 +1038,7 @@ pub fn search(state: &AppState, context: &Context, page: &SearchPage) -> Html {
                     (ui.solved_select(filters.status.as_deref()))
                     (ui.language_select(filters.language.as_deref()))
                     (ui.select("sort", &ui.t("ui.sort.label"), &ui.sort("relevance"), &sorts, sort))
-                    button.kf-button type="submit" { (ui.t("ui.search.action")) }
+                    button.kf-button data-kh-track="search.submit" type="submit" { (ui.t("ui.search.action")) }
                 }
             }
             @if page.query.is_empty() {
@@ -1056,11 +1056,11 @@ pub fn search(state: &AppState, context: &Context, page: &SearchPage) -> Html {
                             };
                             li.kf-row.kf-row--plain {
                                 div.kf-row__body {
-                                    h3.kf-row__title lang=(hit.topic.language) dir="auto" { a href=(link) { (hit.topic.title) } }
+                                    h3.kf-row__title lang=(hit.topic.language) dir="auto" { a data-kh-track="search.result" href=(link) { (hit.topic.title) } }
                                     p.kf-row__excerpt.kf-row__excerpt--long lang=(hit.topic.language) dir="auto" { (raw(hit.snippet_html.clone())) }
                                     div.kf-row__meta {
                                         (ui.topic_state(&hit.topic))
-                                        a.kf-row__category href=(ui.href(&format!("/c/{}", hit.topic.category.slug))) { (hit.topic.category.name) }
+                                        a.kf-row__category data-kh-track="search.category" href=(ui.href(&format!("/c/{}", hit.topic.category.slug))) { (hit.topic.category.name) }
                                         @if let Some(position) = hit.position.filter(|position| *position > 1) {
                                             span { (ui.with("ui.search.in_reply", &[("position", &position.to_string())])) }
                                         }
@@ -1087,7 +1087,7 @@ pub fn tags(state: &AppState, context: &Context, tags: &[(String, i32)]) -> Html
         } @else {
             ul.kf-tag-list {
                 @for (tag, count) in tags {
-                    li { a href=(ui.href(&format!("/tags/{tag}"))) {
+                    li { a data-kh-track="tags.open" href=(ui.href(&format!("/tags/{tag}"))) {
                         span { (tag) }
                         span.kf-side-list__count { span.cds--visually-hidden { (ui.t("ui.stat.topics")) ": " } (compact(i64::from(*count))) }
                     } }
@@ -1134,12 +1134,12 @@ pub fn rules(state: &AppState, context: &Context) -> Html {
             section.kf-section aria-labelledby="kf-rules-support" {
                 h2 #kf-rules-support { (ui.t("ui.support.title")) }
                 p { (ui.t("ui.rules.support")) }
-                p { a.kf-link href=(ui.support_href("")) { (ui.t("ui.support.action")) } }
+                p { a.kf-link data-kh-track="rules.support" href=(ui.support_href("")) { (ui.t("ui.support.action")) } }
             }
             section.kf-section aria-labelledby="kf-rules-moderation" {
                 h2 #kf-rules-moderation { (ui.t("ui.rules.moderation")) }
                 p { (ui.t("ui.rules.moderation_text")) }
-                p { (ui.t("ui.rules.appeal")) " " a.kf-link href="mailto:support@kmerhosting.com" { "support@kmerhosting.com" } }
+                p { (ui.t("ui.rules.appeal")) " " a.kf-link data-kh-track="rules.appeal" href="mailto:support@kmerhosting.com" { "support@kmerhosting.com" } }
             }
         }
     }

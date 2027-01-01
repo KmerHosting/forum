@@ -54,7 +54,7 @@ export function TagInput(props: { value: string[]; onChange: (tags: string[]) =>
       <Show when={props.value.length}>
         <div class="kf-tag-input__chosen">
           <For each={props.value}>
-            {(tag) => <DismissibleTag text={tag} type="gray" disabled={props.disabled} title={t('ui.new.tag_remove', { tag })} onClose={() => { props.onChange(props.value.filter((item) => item !== tag)); input.focus() }} />}
+            {(tag) => <DismissibleTag data-kh-track="tag_input.tag_remove" text={tag} type="gray" disabled={props.disabled} title={t('ui.new.tag_remove', { tag })} onClose={() => { props.onChange(props.value.filter((item) => item !== tag)); input.focus() }} />}
           </For>
         </div>
       </Show>

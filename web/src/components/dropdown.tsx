@@ -4,6 +4,7 @@ import { createSignal, onCleanup, Show, type JSX } from 'solid-js'
 import { uid } from '@/carbon/util'
 
 export function Dropdown(props: {
+  'data-kh-track': string
   label: string
   trigger: JSX.Element
   class?: string
@@ -35,7 +36,7 @@ export function Dropdown(props: {
         if (event.relatedTarget instanceof Node && !root.contains(event.relatedTarget)) close()
       }}
     >
-      <button
+      <button data-kh-track={props['data-kh-track']}
         ref={button}
         type="button"
         class={props.class ?? 'kf-header__action'}

@@ -13,6 +13,7 @@ export type TagType = 'red' | 'magenta' | 'purple' | 'blue' | 'cyan' | 'teal' | 
 
 export function DismissibleTag(props: {
   class?: string;
+  'data-kh-track'?: string;
   text: string;
   type?: TagType;
   size?: 'sm' | 'md' | 'lg';
@@ -45,6 +46,7 @@ export function DismissibleTag(props: {
           <div class="cds--tooltip-trigger__wrapper">
             <button
               type="button"
+              data-kh-track={props['data-kh-track']}
               class="cds--tag__close-icon"
               disabled={props.disabled}
               aria-label={label()}
