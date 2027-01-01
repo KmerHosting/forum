@@ -23,7 +23,7 @@ semantic = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:
 
 [dependencies]
 aes-gcm = "0.10"
-ammonia = "4.2.7"
+ammonia = "4.2.9"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "multipart"] }
 base64 = "0.22"
 candle-core = { version = "0.11", optional = true, default-features = false }
