@@ -231,7 +231,7 @@ pub fn render(state: &AppState, context: &Context, page: Page) -> Response {
                             @if index + 1 == page.breadcrumbs.len() {
                                 span aria-current="page" { (label) }
                             } @else {
-                                a href=(context.href(path)) { (label) }
+                                a data-kh-track="breadcrumb.open" href=(context.href(path)) { (label) }
                             }
                         }
                     }
@@ -310,12 +310,12 @@ pub fn notice(notice: Notice) -> Html {
 
 /// The main step of a notice. One at most.
 pub fn action(href: &str, text: &str) -> Html {
-    html! { a.kf-button href=(href) { (text) } }
+    html! { a.kf-button data-kh-track="page.action" href=(href) { (text) } }
 }
 
 /// Another way out of a notice.
 pub fn quiet_action(href: &str, text: &str) -> Html {
-    html! { a.kf-button.kf-button--ghost href=(href) { (text) } }
+    html! { a.kf-button.kf-button--ghost data-kh-track="page.second_action" href=(href) { (text) } }
 }
 
 /// The page for an error, in the site's design.

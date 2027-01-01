@@ -35,14 +35,14 @@ export function HistoryDialog(props: { postId: number; onClose: () => void }) {
   })
   const change = createMemo(() => (data.error ? undefined : data()?.[chosen()]))
   return (
-    <ComposedModal open onClose={props.onClose} size="lg" aria-label={t('ui.history.title')}>
+    <ComposedModal data-kh-notrack open onClose={props.onClose} size="lg" aria-label={t('ui.history.title')}>
       <ModalHeader title={t('ui.history.title')} iconDescription={t('ui.close')} />
       <ModalBody>
         <Show when={!data.error} fallback={<p role="alert">{failureText(data.error)}</p>}>
           <Show when={!data.loading} fallback={<InlineLoading description={t('ui.loading')} />}>
             <Show when={change()} fallback={<p>{t('ui.history.empty')}</p>}>
               <Show when={(data()?.length ?? 0) > 1}>
-                <SelectField
+                <SelectField data-kh-track="history_dialog.version"
                   id="kf-history-version"
                   labelText={t('ui.history.version')}
                   value={String(chosen())}

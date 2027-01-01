@@ -21,6 +21,8 @@ function NotificationIcon(props: { kind: NotificationKind; class: string; descri
 }
 
 type BaseProps = {
+  'data-kh-track'?: string;
+  'data-kh-notrack'?: boolean;
   kind?: NotificationKind;
   title?: JSX.Element;
   subtitle?: JSX.Element;
@@ -51,6 +53,8 @@ export function InlineNotification(props: BaseProps) {
     <Show when={open()}>
       <div
         role={props.role ?? 'status'}
+        data-kh-track={props['data-kh-track']}
+        data-kh-notrack={props['data-kh-notrack'] ? '' : undefined}
         class={cx(props.class, 'cds--inline-notification', `cds--inline-notification--${kind()}`, {
           'cds--inline-notification--low-contrast': props.lowContrast,
           'cds--inline-notification--hide-close-button': props.hideCloseButton,
@@ -99,6 +103,8 @@ export function ToastNotification(props: BaseProps & { caption?: JSX.Element; ti
     <Show when={open()}>
       <div
         role={props.role ?? 'status'}
+        data-kh-track={props['data-kh-track']}
+        data-kh-notrack={props['data-kh-notrack'] ? '' : undefined}
         class={cx(props.class, 'cds--toast-notification', `cds--toast-notification--${kind()}`, {
           'cds--toast-notification--low-contrast': props.lowContrast,
         })}

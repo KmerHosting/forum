@@ -8,7 +8,7 @@ export function DraftNote(props: { status: DraftStatus; onDiscard: () => void })
     <p class="kf-draft" aria-live="polite">
       <Show when={props.status !== 'idle'}>
         {t(`ui.draft.${props.status}`)}
-        <Show when={props.status === 'restored'}>{' '}<button type="button" class="kf-link" onClick={() => props.onDiscard()}>{t('ui.draft.discard')}</button></Show>
+        <Show when={props.status === 'restored'}>{' '}<button data-kh-track="draft_note.discard" type="button" class="kf-link" onClick={() => props.onDiscard()}>{t('ui.draft.discard')}</button></Show>
       </Show>
     </p>
   )

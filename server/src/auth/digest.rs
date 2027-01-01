@@ -198,7 +198,7 @@ pub async fn unsubscribe_page(
         &t("auth.unsubscribe.question"),
         html! {
             form method="post" action=(format!("{}?token={}", context.href(UNSUBSCRIBE_PATH), form_urlencoded::byte_serialize(query.token.as_bytes()).collect::<String>())) {
-                button.kf-button type="submit" { (t("auth.unsubscribe.button")) }
+                button.kf-button data-kh-notrack="" type="submit" { (t("auth.unsubscribe.button")) }
             }
         },
     )

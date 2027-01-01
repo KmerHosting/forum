@@ -19,13 +19,13 @@ import { href, signInHref, viewer } from '@/lib/viewer'
 function LanguageMenu() {
   const current = LOCALES.find((entry) => entry.code === viewer.locale)
   return (
-    <Dropdown label={t('ui.header.language', { language: current?.nativeLabel ?? viewer.locale })} trigger={<LanguageFlag emoji={current?.flag} />} panelClass="kf-languages">
+    <Dropdown data-kh-track="header.language" label={t('ui.header.language', { language: current?.nativeLabel ?? viewer.locale })} trigger={<LanguageFlag emoji={current?.flag} />} panelClass="kf-languages">
       {() => (
         <ul>
           <For each={LOCALES}>
             {(entry) => (
               <li>
-                <a href={languageHref(entry.code)} hreflang={entry.code} aria-current={entry.code === viewer.locale ? 'true' : undefined} onClick={() => rememberLanguage(entry.code)}>
+                <a data-kh-track="header.language_choose" href={languageHref(entry.code)} hreflang={entry.code} aria-current={entry.code === viewer.locale ? 'true' : undefined} onClick={() => rememberLanguage(entry.code)}>
                   <LanguageFlag emoji={entry.flag} />
                   <span lang={entry.code} dir={isRtl(entry.code) ? 'rtl' : 'ltr'}>{entry.nativeLabel}</span>
                   <Show when={entry.code === viewer.locale}><Checkmark size={16} /></Show>
@@ -42,7 +42,7 @@ function LanguageMenu() {
 function ThemeButton() {
   const label = () => (theme() === 'g100' ? t('ui.header.light') : t('ui.header.dark'))
   return (
-    <button type="button" class="kf-header__action" aria-label={label()} title={label()} onClick={toggleTheme}>
+    <button data-kh-track="header.theme" type="button" class="kf-header__action" aria-label={label()} title={label()} onClick={toggleTheme}>
       <Show when={theme() === 'g100'} fallback={<Asleep size={20} />}><Light size={20} /></Show>
     </button>
   )
@@ -60,7 +60,7 @@ function NotificationMenu() {
     if (item && document.visibilityState === 'visible') notify({ kind: 'info', title: notificationText(item), subtitle: item.topic?.title })
   }, { defer: true }))
   return (
-    <Dropdown
+    <Dropdown data-kh-track="header.notifications"
       label={label()}
       onOpen={load}
       panelClass="kf-dropdown__panel--wide"
@@ -71,7 +71,7 @@ function NotificationMenu() {
           <div class="kf-dropdown__head">
             <p>{t('ui.header.notifications')}</p>
             <Show when={unread() > 0}>
-              <button type="button" class="kf-link" onClick={() => void markRead().catch(notifyFailure)}>{t('ui.notifications.read_all')}</button>
+              <button data-kh-track="notification_menu.read_all" type="button" class="kf-link" onClick={() => void markRead().catch(notifyFailure)}>{t('ui.notifications.read_all')}</button>
             </Show>
           </div>
           <Show when={failure()}><p class="kf-quiet" role="alert">{failure()}</p></Show>
@@ -80,7 +80,7 @@ function NotificationMenu() {
               <NotificationList items={items()!.slice(0, 8)} />
             </Show>
           </Show>
-          <a class="kf-dropdown__more" href={href('/notifications')}>{t('ui.notifications.all')}</a>
+          <a data-kh-track="notification_menu.all" class="kf-dropdown__more" href={href('/notifications')}>{t('ui.notifications.all')}</a>
         </>
       )}
     </Dropdown>
@@ -98,17 +98,17 @@ function AccountMenu() {
     }
   }
   return (
-    <Dropdown label={t('ui.header.account', { name: member.handle })} class="kf-header__account" trigger={<Avatar author={member} class="kf-avatar--small" />}>
+    <Dropdown data-kh-track="header.account" label={t('ui.header.account', { name: member.handle })} class="kf-header__account" trigger={<Avatar author={member} class="kf-avatar--small" />}>
       {() => (
         <>
           <p class="kf-dropdown__name">{member.handle}</p>
           <ul class="kf-menu">
-            <li><a href={href(`/u/${member.handle}`)}>{t('ui.header.profile')}</a></li>
-            <li><a href={href('/bookmarks')}>{t('ui.header.bookmarks')}</a></li>
-            <li><a href={href('/settings')}>{t('ui.header.settings')}</a></li>
-            <Show when={member.role !== 'member'}><li><a href={href('/staff')}>{t('ui.header.staff')}</a></li></Show>
-            <li><a href={viewer.dashOrigin}>{t('shell.dashboard')}</a></li>
-            <li><button type="button" onClick={signOut}>{t('ui.header.sign_out')}</button></li>
+            <li><a data-kh-track="account_menu.profile" href={href(`/u/${member.handle}`)}>{t('ui.header.profile')}</a></li>
+            <li><a data-kh-track="account_menu.bookmarks" href={href('/bookmarks')}>{t('ui.header.bookmarks')}</a></li>
+            <li><a data-kh-track="account_menu.settings" href={href('/settings')}>{t('ui.header.settings')}</a></li>
+            <Show when={member.role !== 'member'}><li><a data-kh-track="account_menu.staff" href={href('/staff')}>{t('ui.header.staff')}</a></li></Show>
+            <li><a data-kh-track="account_menu.dashboard" href={viewer.dashOrigin}>{t('shell.dashboard')}</a></li>
+            <li><button data-kh-track="account_menu.sign_out" type="button" onClick={signOut}>{t('ui.header.sign_out')}</button></li>
           </ul>
         </>
       )}
@@ -131,9 +131,9 @@ export default function HeaderActions() {
       <ThemeButton />
       <Show
         when={viewer.signedIn}
-        fallback={<a class="kf-button kf-button--small" href={signInHref()}>{t('shell.sign_in')}</a>}
+        fallback={<a data-kh-track="header.sign_in" class="kf-button kf-button--small" href={signInHref()}>{t('shell.sign_in')}</a>}
       >
-        <Show when={viewer.member} fallback={<a class="kf-button kf-button--small" href={href('/welcome')}>{t('ui.header.choose_name')}</a>}>
+        <Show when={viewer.member} fallback={<a data-kh-track="header.choose_name" class="kf-button kf-button--small" href={href('/welcome')}>{t('ui.header.choose_name')}</a>}>
           <NotificationMenu />
           <AccountMenu />
         </Show>

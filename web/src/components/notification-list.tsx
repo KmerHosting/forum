@@ -66,8 +66,8 @@ function Line(props: { item: Notification }) {
   const read = () => { if (!props.item.read) void markRead([props.item.id]).catch(notifyFailure) }
   return (
     <li>
-      <Show when={target()} fallback={<button type="button" class="kf-notification" onClick={read}>{content()}</button>}>
-        <a class="kf-notification" href={target()!} onClick={read}>{content()}</a>
+      <Show when={target()} fallback={<button data-kh-track="notification_list.mark_read" type="button" class="kf-notification" onClick={read}>{content()}</button>}>
+        <a data-kh-track="notification_list.open" class="kf-notification" href={target()!} onClick={read}>{content()}</a>
       </Show>
     </li>
   )

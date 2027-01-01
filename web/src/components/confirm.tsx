@@ -24,7 +24,7 @@ function start() {
   document.body.append(host)
   render(
     () => (
-      <Modal
+      <Modal data-kh-notrack
         open={open()}
         size="xs"
         danger={pending()?.danger}

@@ -20,7 +20,7 @@ export default function ListFilters(props: { filters: Filters; view: string }) {
   return (
     <div class="kf-filters" role="group" aria-label={t('ui.filter.label')}>
       <Show when={props.view !== 'ideas'}>
-        <SelectField
+        <SelectField data-kh-track="list_filters.kind"
           id="kf-filter-kind"
           labelText={t('ui.filter.kind')}
           size="sm"
@@ -28,7 +28,7 @@ export default function ListFilters(props: { filters: Filters; view: string }) {
           options={[{ value: '', text: t('ui.filter.all_kinds') }, ...KINDS.map((kind) => ({ value: kind as string, text: kindText(kind) }))]}
           onChoose={go('kind')}
         />
-        <SelectField
+        <SelectField data-kh-track="list_filters.status"
           id="kf-filter-status"
           labelText={t('ui.filter.status')}
           size="sm"
@@ -37,7 +37,7 @@ export default function ListFilters(props: { filters: Filters; view: string }) {
           onChoose={go('status')}
         />
       </Show>
-      <SelectField
+      <SelectField data-kh-track="list_filters.language"
         id="kf-filter-language"
         labelText={t('ui.filter.language')}
         size="sm"

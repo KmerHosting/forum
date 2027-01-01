@@ -34,12 +34,12 @@ export default function TopicActions(props: { topic: Topic }) {
     <div class="kf-actions">
       <Show when={viewer.member}>
         <FollowButton type="topic" id={props.topic.id} on={props.topic.following} />
-        <button type="button" class="kf-button kf-button--quiet" onClick={() => void bookmark()}>
+        <button data-kh-track="topic_actions.bookmark" type="button" class="kf-button kf-button--quiet" onClick={() => void bookmark()}>
           <Show when={saved()} fallback={<Bookmark />}><BookmarkFilled /></Show>
           {saved() ? t('ui.bookmark.on') : t('ui.bookmark.off')}
         </button>
       </Show>
-      <button type="button" class="kf-button kf-button--quiet" onClick={() => void share()}><Share />{t('ui.topic.share')}</button>
+      <button data-kh-track="topic_actions.share" type="button" class="kf-button kf-button--quiet" onClick={() => void share()}><Share />{t('ui.topic.share')}</button>
     </div>
   )
 }

@@ -22,7 +22,7 @@ function start() {
     () => (
       <For each={notices()}>
         {(notice) => (
-          <ToastNotification
+          <ToastNotification data-kh-notrack
             kind={notice.kind}
             lowContrast
             role={notice.kind === 'error' ? 'alert' : 'status'}

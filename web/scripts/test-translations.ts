@@ -16,13 +16,13 @@ const SAME = [
 /** Short words that are spelled as in English in some languages. The languages are named, so that a
  *  forgotten text is still found in the others. */
 const SAME_IN: Record<string, string[]> = {
-  fr: ['Questions', 'Question', 'Discussion', 'Discussions', 'Image', 'Citation', 'Notifications', 'Badges', 'Badge', 'Solutions', 'Solution', 'Type', 'Actions', 'Action', 'Pages', 'Page {page}', 'Documentation', 'Code', 'Message', 'Date', 'Description', 'Votes', 'Images', 'Sanction', 'Sanctions', 'Suspension', 'code', '{title}, page {page}'],
+  fr: ['Interactions', 'Affiliation', 'Questions', 'Question', 'Discussion', 'Discussions', 'Image', 'Citation', 'Notifications', 'Badges', 'Badge', 'Solutions', 'Solution', 'Type', 'Actions', 'Action', 'Pages', 'Page {page}', 'Documentation', 'Code', 'Message', 'Date', 'Description', 'Votes', 'Images', 'Sanction', 'Sanctions', 'Suspension', 'code', '{title}, page {page}'],
   es: ['Error', 'General', 'No', 'Idea', 'Ideas', 'Tutorial'],
   pt: ['Item', 'Status', 'Editor', 'Tags', 'Links', 'Tutorial'],
   de: ['Tags', 'Status', 'Text', 'Badges', 'Dashboard', 'Code', 'Links', 'Link', 'Name', 'Sprache', 'Administrator', 'Moderator', 'Website', 'System', 'Feedback', 'Reputation'],
   it: ['Tag', 'Badge', 'Link', 'Password', 'Home', 'Email', 'Dashboard', 'No', 'Post', 'Tutorial', 'Idea', 'Ban'],
   nl: ['Tags', 'Status', 'Type', 'Links', 'Link', 'Badges', 'Dashboard', 'Website', 'Discussie', 'Open', 'Code', 'Moderator', 'Reputatie', 'Privacy', 'Filters', 'Tutorial', 'Tag', 'Databases', 'Tutorials', 'code'],
-  id: ['Tag', 'Status', 'Dashboard', 'Moderator', 'Link', 'Tutorial', 'Filter', 'Edit', 'Edit {name}', 'Administrator'],
+  id: ['Live chat', 'Tag', 'Status', 'Dashboard', 'Moderator', 'Link', 'Tutorial', 'Filter', 'Edit', 'Edit {name}', 'Administrator'],
   pl: ['Status', 'Link', 'Moderator', 'Tag', 'Administrator'],
   tr: ['Site', 'Forum'],
   vi: ['Website', 'Email'],

@@ -14,11 +14,11 @@ export function TopicRow(props: { topic: TopicSummary; actions?: JSX.Element }) 
     <li class="kf-row">
       <Avatar author={topic.author} />
       <div class="kf-row__body">
-        <h2 class="kf-row__title" lang={topic.language} dir="auto"><a href={topicHref(topic)}>{topic.title}</a></h2>
+        <h2 class="kf-row__title" lang={topic.language} dir="auto"><a data-kh-track="topic_row.title" href={topicHref(topic)}>{topic.title}</a></h2>
         <div class="kf-row__meta">
           <Show when={topic.solved}><span class="kf-dot kf-dot--success">{t('ui.state.solved')}</span></Show>
-          <a class="kf-row__category" href={href(`/c/${topic.category.slug}`)}>{topic.category.name}</a>
-          <a href={href(`/u/${topic.author.handle}`)}>{topic.author.handle}</a>
+          <a data-kh-track="topic_row.category" class="kf-row__category" href={href(`/c/${topic.category.slug}`)}>{topic.category.name}</a>
+          <a data-kh-track="topic_row.handle" href={href(`/u/${topic.author.handle}`)}>{topic.author.handle}</a>
           <DateText at={topic.lastActivityAt} />
           <span class="kf-stat"><Chat /><span class="cds--visually-hidden">{t('ui.stat.replies')}: </span>{topic.replyCount}</span>
         </div>

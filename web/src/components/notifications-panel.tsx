@@ -37,14 +37,14 @@ export default function NotificationsPanel() {
   return (
     <Show when={viewer.member} fallback={<SignInNote refusal={viewer.signedIn ? 'handle_required' : 'sign_in_required'} />}>
       <div class="kf-toolbar">
-        <a class="kf-link" href={href('/settings')}>{t('ui.notifications.settings')}</a>
-        <Show when={unread() > 0}><Button kind="ghost" size="sm" onClick={() => void markRead().catch(notifyFailure)}>{t('ui.notifications.read_all')}</Button></Show>
+        <a data-kh-track="notifications_panel.settings" class="kf-link" href={href('/settings')}>{t('ui.notifications.settings')}</a>
+        <Show when={unread() > 0}><Button data-kh-track="notifications_panel.read_all" kind="ghost" size="sm" onClick={() => void markRead().catch(notifyFailure)}>{t('ui.notifications.read_all')}</Button></Show>
       </div>
       <Show when={failure()}><Show when={items()} fallback={<FailureBox text={failure()} onRetry={() => void load(false)} />}><p class="kf-quiet" role="alert">{failure()}</p></Show></Show>
       <Show when={items()} fallback={<Show when={busy()}><InlineLoading description={t('ui.loading')} /></Show>}>
         <Show when={items()!.length} fallback={<EmptyBox icon={Notification} title={t('ui.notifications.empty')} text={t('ui.notifications.empty_text')} />}>
           <NotificationList items={items()!} />
-          <Show when={more()}><div class="kf-actions"><Button kind="tertiary" size="sm" disabled={busy()} onClick={() => void load(true)}>{t('ui.more')}</Button></div></Show>
+          <Show when={more()}><div class="kf-actions"><Button data-kh-track="notifications_panel.more" kind="tertiary" size="sm" disabled={busy()} onClick={() => void load(true)}>{t('ui.more')}</Button></div></Show>
         </Show>
       </Show>
     </Show>

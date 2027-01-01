@@ -112,7 +112,7 @@ export default function SearchBox(props: { query?: string }) {
         <For each={hits()}>
           {(hit, index) => (
             <li id={`${listId}-${index()}`} role="option" aria-selected={index() === active()}>
-              <a href={target(hit)} tabIndex={-1}>
+              <a data-kh-track="search_box.suggestion" href={target(hit)} tabIndex={-1}>
                 <span lang={hit.topic.language} dir="auto">{hit.topic.title}</span>
                 <Show when={hit.topic.solved} fallback={<span class="kf-quiet">{hit.topic.category.name}</span>}>
                   <span class="kf-dot kf-dot--success">{t('ui.state.solved')}</span>

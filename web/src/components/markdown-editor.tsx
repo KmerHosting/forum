@@ -263,30 +263,30 @@ export function MarkdownEditor(props: {
       <div class="kf-editor__frame">
         <div class="kf-editor__bar">
           <div class="kf-editor__modes" role="group" aria-label={t('ui.editor.mode')}>
-            <button type="button" aria-pressed={mode() === 'write'} onClick={() => setMode('write')}>{t('ui.editor.write')}</button>
-            <button type="button" aria-pressed={mode() === 'preview'} onClick={() => setMode('preview')}>{t('ui.editor.preview')}</button>
+            <button data-kh-track="markdown_editor.write" type="button" aria-pressed={mode() === 'write'} onClick={() => setMode('write')}>{t('ui.editor.write')}</button>
+            <button data-kh-track="markdown_editor.preview" type="button" aria-pressed={mode() === 'preview'} onClick={() => setMode('preview')}>{t('ui.editor.preview')}</button>
           </div>
           <Show when={mode() === 'write'}>
             <div class="kf-editor__tools" role="toolbar" aria-label={t('ui.editor.tools')}>
               <For each={tools}>
                 {(tool) => {
                   const Icon = tool.icon
-                  return <button type="button" class="kf-tool" aria-label={tool.label} title={hint(tool)} disabled={props.disabled} onClick={tool.run}><Icon size={16} /></button>
+                  return <button data-kh-track="markdown_editor.tool" type="button" class="kf-tool" aria-label={tool.label} title={hint(tool)} disabled={props.disabled} onClick={tool.run}><Icon size={16} /></button>
                 }}
               </For>
               <span class="kf-tool-group">
-                <button type="button" class="kf-tool" aria-label={t('ui.editor.code_block')} title={t('ui.editor.code_block')} disabled={props.disabled} onClick={() => apply(codeBlock(state(), language() === 'text' ? '' : language()))}><CodeBlock size={16} /></button>
-                <select class="kf-tool-select" aria-label={t('ui.editor.code_language')} value={language()} disabled={props.disabled} onChange={(event) => setLanguage(event.currentTarget.value)}>
+                <button data-kh-track="markdown_editor.code_block" type="button" class="kf-tool" aria-label={t('ui.editor.code_block')} title={t('ui.editor.code_block')} disabled={props.disabled} onClick={() => apply(codeBlock(state(), language() === 'text' ? '' : language()))}><CodeBlock size={16} /></button>
+                <select data-kh-track="markdown_editor.code_language" class="kf-tool-select" aria-label={t('ui.editor.code_language')} value={language()} disabled={props.disabled} onChange={(event) => setLanguage(event.currentTarget.value)}>
                   <For each={CODE_LANGUAGES}>{(name) => <option value={name}>{name}</option>}</For>
                 </select>
               </span>
-              <button type="button" class="kf-tool kf-tool--split" aria-label={t('ui.editor.split')} title={t('ui.editor.split')} aria-pressed={split()} onClick={() => {
+              <button data-kh-track="markdown_editor.split" type="button" class="kf-tool kf-tool--split" aria-label={t('ui.editor.split')} title={t('ui.editor.split')} aria-pressed={split()} onClick={() => {
                 setSplit(!split())
                 try { localStorage.setItem(SPLIT_KEY, split() ? '1' : '0') } catch { /* storage blocked */ }
               }}><Column size={16} /></button>
             </div>
           </Show>
-          <input ref={file} type="file" class="cds--visually-hidden" tabIndex={-1} aria-hidden="true" accept={IMAGE_TYPES.join(',')} multiple onChange={(event) => {
+          <input data-kh-track="markdown_editor.from" ref={file} type="file" class="cds--visually-hidden" tabIndex={-1} aria-hidden="true" accept={IMAGE_TYPES.join(',')} multiple onChange={(event) => {
             const chosen = Array.from(event.currentTarget.files ?? [])
             event.currentTarget.value = ''
             void sendImages(chosen)

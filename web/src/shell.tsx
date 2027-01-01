@@ -1,7 +1,7 @@
 // The page shell, rendered once per language by scripts/build.ts to dist/_pages/<locale>.html.
 // The Rust server fills the <kh-slot>s (server/src/page.rs) and replaces %NONCE%. Everything here
 // works without JavaScript: the islands replace their content once the browser has loaded them.
-import { For, type JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import { Dynamic, renderToString } from 'solid-js/web'
 import { Search } from '@/carbon/icons'
 import { setMessages, t } from '@/lib/i18n'
@@ -43,13 +43,13 @@ function Header(props: { locale: KmerLocale }) {
   return (
     <header class="kf-header">
       <div class="kf-header__bar">
-        <a class="kf-brand" href={local(props.locale, '/')} aria-label={t('site.name')}>
+        <a data-kh-track="header.home" class="kf-brand" href={local(props.locale, '/')} aria-label={t('site.name')}>
           <span class="kf-brand__logo" aria-hidden="true" />
           <span class="kf-brand__name">{t('shell.community')}</span>
         </a>
         <nav class="kf-nav" aria-label={t('shell.main_menu')}>
           <ul>
-            <For each={links()}>{(link) => <li><a href={link.href}>{link.label}</a></li>}</For>
+            <For each={links()}>{(link) => <li><a data-kh-track="header.nav_link" href={link.href}>{link.label}</a></li>}</For>
           </ul>
         </nav>
         <div class="kf-header__search">
@@ -62,10 +62,10 @@ function Header(props: { locale: KmerLocale }) {
           </Island>
         </div>
         <div class="kf-header__actions">
-          <a class="kf-header__search-link" href={local(props.locale, '/search')} aria-label={t('shell.search')}><Search size={20} /></a>
+          <a data-kh-track="header.search" class="kf-header__search-link" href={local(props.locale, '/search')} aria-label={t('shell.search')}><Search size={20} /></a>
           <Island name="HeaderActions">
             <span class="kf-header__fallback">
-              <a class="kf-header__link" href="/auth/start">{t('shell.sign_in')}</a>
+              <a data-kh-track="header.sign_in_link" class="kf-header__link" href="/auth/start">{t('shell.sign_in')}</a>
             </span>
           </Island>
         </div>
@@ -107,13 +107,13 @@ function Footer(props: { locale: KmerLocale }) {
     <footer class="kf-footer" aria-label={t('shell.footer')}>
       <div class="kf-footer__inner">
         <div class="kf-footer__brand">
-          <a class="kf-brand" href={website(props.locale)} aria-label="KmerHosting"><span class="kf-brand__logo" aria-hidden="true" /></a>
+          <a data-kh-track="footer.website" class="kf-brand" href={website(props.locale)} aria-label="KmerHosting"><span class="kf-brand__logo" aria-hidden="true" /></a>
           <p>{t('shell.about')}</p>
           <details class="kf-footer__languages">
-            <summary>{t('shell.languages')}</summary>
+            <summary data-kh-track="footer.languages">{t('shell.languages')}</summary>
             <ul>
               <For each={LOCALES}>
-                {(entry) => <li><a href={local(entry.code, '/')} lang={entry.code} dir={isRtl(entry.code) ? 'rtl' : 'ltr'}>{entry.nativeLabel}</a></li>}
+                {(entry) => <li><a data-kh-track="footer.language_choose" href={local(entry.code, '/')} lang={entry.code} dir={isRtl(entry.code) ? 'rtl' : 'ltr'}>{entry.nativeLabel}</a></li>}
               </For>
             </ul>
           </details>
@@ -124,7 +124,8 @@ function Footer(props: { locale: KmerLocale }) {
               <nav aria-label={group.title}>
                 <p class="kf-footer__title">{group.title}</p>
                 <ul>
-                  <For each={group.links}>{(link) => <li><a href={link.href}>{link.label}</a></li>}</For>
+                  <For each={group.links}>{(link) => <li><a data-kh-track="footer.link" href={link.href}>{link.label}</a></li>}</For>
+                  <Show when={group.title === t('shell.legal')}><li><a data-kh-notrack="" data-kh-cookies="" href={website(props.locale, '/cookies')}>{t('privacy.manage_cookies')}</a></li></Show>
                 </ul>
               </nav>
             )}
@@ -139,7 +140,7 @@ function Footer(props: { locale: KmerLocale }) {
 function Body(props: { locale: KmerLocale }) {
   return (
     <>
-      <a class="kf-skip" href="#main-content">{t('shell.skip')}</a>
+      <a data-kh-track="header.skip" class="kf-skip" href="#main-content">{t('shell.skip')}</a>
       <Header locale={props.locale} />
       <noscript><p class="kf-noscript">{t('shell.no_script')}</p></noscript>
       <div innerHTML="<!--main-->" />

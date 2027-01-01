@@ -27,7 +27,7 @@ export function SignInNote(props: { refusal: string }) {
   return (
     <div class="kf-result">
       <p>{t(`error.${props.refusal}`)}</p>
-      <Show when={step()}><a class="kf-button" href={step()!.link}>{step()!.text}</a></Show>
+      <Show when={step()}><a data-kh-track="sign_in_note.open" class="kf-button" href={step()!.link}>{step()!.text}</a></Show>
     </div>
   )
 }

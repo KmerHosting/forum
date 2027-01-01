@@ -22,7 +22,7 @@ export default function FollowButton(props: { type: 'topic' | 'category' | 'memb
     }
   }
   return (
-    <button type="button" class="kf-button kf-button--quiet" disabled={busy()} onClick={toggle}>
+    <button data-kh-track="follow_button.toggle" type="button" class="kf-button kf-button--quiet" disabled={busy()} onClick={toggle}>
       {on() ? <NotificationFilled /> : <Notification />}
       {on() ? t('ui.follow.on') : t('ui.follow.off')}
     </button>
