@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/KmerHosting/forum/compare/v1.1.0...v1.2.0) (2027-01-02)
+
+
+### Features
+
+* keep the source of an accepted visit that goes on to the dashboard ([#22](https://github.com/KmerHosting/forum/issues/22)) ([59a0c23](https://github.com/KmerHosting/forum/commit/59a0c2356f4ca65118184d58ac014947c1ee3c5c))
+
 ## [1.1.0](https://github.com/KmerHosting/forum/compare/v1.0.1...v1.1.0) (2027-01-01)
 
 
